@@ -1,0 +1,50 @@
+Hyperion 0.2.0-beta.1 | Modern Text Engine components
+Port for Minecraft 26.3, modified on 2026-12-25.
+
+This distribution includes portions of Modern UI and Modern UI for Minecraft.
+Copyright (C) BloCamLimb and the respective contributors. Copyright years and
+attribution are preserved in each source file. These library portions, including
+the changes in dev/hyperion/vendor/icyllis/modernui, are available under the GNU
+Lesser General Public License, version 3 or any later version (LGPL-3.0-or-later).
+The license texts are in LGPL-3.0.txt and GPL-3.0.txt in this directory.
+
+Upstream sources
+
+  Modern UI for Minecraft / Modern Text Engine
+  https://github.com/BloCamLimb/ModernUI-MC
+  commit 4724428a0be612accbc596025e2620ab3e6522fb
+  common/src/main/java/icyllis/modernui/mc/text
+
+  Modern UI Core
+  https://github.com/BloCamLimb/ModernUI
+  dev.icyllis:modernui-core:3.13.0 (sources)
+  SHA-256 3b3ae05e6975dcf3d404af2f21ff7754a08b9e79cf9ec278b26dfa7f1678e76b
+
+Changes
+
+  Selected text layout, string splitting, shaping and font collection code was
+  relocated into a private namespace. The port omits the upstream UI toolkit,
+  loader bootstrap, GPU backend and unrelated modules. It uses Minecraft 26.3
+  text components, per-thread layout engines, capped layout caches, tabular
+  digit substitutions, grapheme-aware widths, paragraph boundary caching and
+  Hyperion adapters for font discovery, the glyph atlas and PreparedTextBuilder.
+  This is an independent integration. It is not an official release of Modern UI.
+
+Corresponding source and relinking
+
+  The matching Hyperion-0.2.0-beta.1-source.zip accompanies the binary release.
+  It includes the modified library sources, Hyperion application sources,
+  build script and resources. The library is under
+  hyperion/src/main/java/dev/hyperion/vendor/icyllis/modernui/.
+  To use a modified version, change those sources, then run hyperion/build.ps1
+  with PowerShell 7, JDK 25 and the Minecraft/Fabric dependencies described in
+  hyperion/README.md. Install the rebuilt JAR in place of the previous Hyperion
+  JAR with the game closed. No signing key is needed. Modification of these
+  LGPL components and reverse engineering for debugging such changes are
+  permitted. Please keep this notice, both license texts and the matching
+  source archive available together when redistributing this build.
+
+The library portions are provided without warranty, including any implied
+warranty of merchantability or fitness for a particular purpose. See the
+accompanying license texts for details. Other packages and artwork retain
+their respective terms. Font and icon notices are in assets/hyperion/ui/.

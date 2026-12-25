@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "package": "dev.hyperion.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "PrivacyDebugMixin",
+    "GameFontMixin",
+    "TextShadowMixin",
+    "GlyphFilterMixin",
+    "ItemDurabilityMixin",
+    "TitleLayoutMixin",
+    "MenuBackdropMixin",
+    "ChordMixin",
+    "ScrollMixin",
+    "ScrollFrameMixin",
+    "TipTextAccess",
+    "TooltipMixin",
+    "MatrixTextMixin",
+    "BuilderAccess",
+    "ShapeMixin",
+    "LanguageOrderMixin",
+    "MeasureMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

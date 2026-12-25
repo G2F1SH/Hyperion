@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "hyperion",
+  "version": "0.2.0-beta.1",
+  "name": "Hyperion",
+  "description": "Customizable HUD, Modern Text Engine, survival alerts, music island and client settings.",
+  "mixins": ["hyperion.client.mixins.json","hyperion.xaero.mixins.json","hyperion.jade.mixins.json"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.hyperion.client.HyperionClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-key-mapping-api-v1": "*",
+    "fabric-lifecycle-events-v1": "*",
+    "fabric-screen-api-v1": "*",
+    "fabric-api-base": "*",
+    "fabric-rendering-v1": "*"
+  },
+  "icon": "assets/hyperion/icon.png",
+  "breaks": {
+    "primept_oneconfig": "*"
+  }
+}

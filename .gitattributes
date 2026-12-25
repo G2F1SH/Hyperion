@@ -1,0 +1,9 @@
+* text=auto eol=lf
+# Preserve the exact bytes that go into the distributable mod.
+hyperion/src/main/resources/** -text whitespace=cr-at-eol
+hyperion/src/main/resources/assets/hyperion/ui/OFL.txt -whitespace
+*.png binary
+*.jpg binary
+*.ttf binary
+*.mp4 binary
+hyperion/src/main/java/dev/hyperion/vendor/** linguist-vendored
