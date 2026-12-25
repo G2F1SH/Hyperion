@@ -2,7 +2,11 @@
 
 ![Hyperion · Minecraft 界面自定义模组](docs/Hyperion-06-Landscape.png)
 
-Minecraft 26.3 · Fabric · 客户端模组 · 0.2.0-beta.1
+![Hyperion 0.2.0-beta.1](https://img.shields.io/badge/Hyperion-0.2.0--beta.1-4576D8?style=flat&labelColor=273346)
+![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-398967?style=flat&labelColor=273346)
+![Fabric 客户端](https://img.shields.io/badge/Fabric-Client-907559?style=flat&labelColor=273346)
+![Java 25](https://img.shields.io/badge/Java-25-C7663C?style=flat&labelColor=273346)
+[![LGPL 3.0](https://img.shields.io/badge/License-LGPL--3.0-7662B5?style=flat&labelColor=273346)](LICENSE)
 
 Hyperion 把常用设置、可拖动的 HUD、现代文字排版和音乐灵动岛集中到同一套界面。首次安装可按 **F8** 打开面板，也可以从游戏的「选项」进入。已修改的按键沿用玩家自己的绑定。
 
