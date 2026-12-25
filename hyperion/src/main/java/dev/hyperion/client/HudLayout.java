@@ -39,7 +39,8 @@ final class HudLayout {
     final Set<String> hidden=new LinkedHashSet<>();
     final boolean menu;
     String picture="";
-    int shade=48;
+    private static final int DEFAULT_SHADE=50;
+    int shade=DEFAULT_SHADE;
     HudLayout(Appearance a){
         this(a,false);
     }
@@ -56,8 +57,8 @@ final class HudLayout {
         }
     }
     static int shade(Appearance a){
-        try{return Math.clamp(Integer.parseInt(a.extra("menu.shade","48")),0,95);}
-        catch(NumberFormatException ignored){return 48;}
+        try{return Math.clamp(Integer.parseInt(a.extra("menu.shade",Integer.toString(DEFAULT_SHADE))),0,95);}
+        catch(NumberFormatException ignored){return DEFAULT_SHADE;}
     }
     HudLayout(HudLayout other){menu=other.menu;restore(other);}
     void restore(HudLayout other){

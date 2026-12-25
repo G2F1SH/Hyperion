@@ -39,7 +39,7 @@ final class Appearance {
         new PanelScreen.Item("smooth_scroll",TAB,"@option.smooth_scroll","@option.smooth_scroll.hint")
     );
     static final Map<String,Object> visualDefaults=Map.ofEntries(
-        Map.entry("glass",true),Map.entry("accent",Hue.ROSE),Map.entry("transparency",36),Map.entry("dimming",18),
+        Map.entry("glass",false),Map.entry("accent",Hue.BLUE),Map.entry("transparency",0),Map.entry("dimming",0),
         Map.entry("blur",true),Map.entry("motion",true),Map.entry("modern_text",true),Map.entry("game_text",true),
         Map.entry("font_shadow",true),Map.entry("mini_style",true),Map.entry("atlas_style",true),
         Map.entry("custom_home",false),Map.entry("bedrock",false),Map.entry("smooth_scroll",true)
@@ -130,7 +130,7 @@ final class Appearance {
     }
     LinkedHashSet<String> favorites(){
         var keys=new LinkedHashSet<String>();
-        for(String key:extra("favorites","fps,privacy,effects,gear_warn,clock,music").split(",")){
+        for(String key:extra("favorites","").split(",")){
             String id=key.strip();
             if(!id.isBlank()&&!removed.contains(id))keys.add(id.equals("menu_text")?"game_text":id);
         }
