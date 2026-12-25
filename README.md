@@ -1,14 +1,8 @@
-<p align="center">
-  <img src="hyperion/src/main/resources/assets/hyperion/icon.png" width="82" alt="Hyperion">
-</p>
+# Hyperion
 
-<h1 align="center">Hyperion</h1>
-
-<p align="center">Minecraft 26.3 · Fabric · 客户端模组 · 0.2.0-beta.1</p>
+Minecraft 26.3 · Fabric · 客户端模组 · 0.2.0-beta.1
 
 Hyperion 把常用设置、可拖动的 HUD、现代文字排版和音乐灵动岛集中到同一套界面。首次安装可按 **F8** 打开面板，也可以从游戏的「选项」进入。已修改的按键沿用玩家自己的绑定。
-
-![Hyperion 游戏画面与设置预览](docs/preview.jpg)
 
 ## 快速开始
 
@@ -23,7 +17,7 @@ Hyperion 把常用设置、可拖动的 HUD、现代文字排版和音乐灵动�
 
 可选联动包括 Prime PT、Xaero’s Minimap、Xaero’s World Map、JEI 和 Jade。请按需另行安装。Hyperion 不分发这些模组的 JAR，也不改写它们的文件。
 
-[完整设置、兼容性与测试说明](hyperion/README.md)
+[完整设置与兼容性说明](hyperion/README.md)
 
 ## 从源码构建
 
@@ -39,21 +33,13 @@ $env:JAVA_HOME = 'D:\Java\jdk-25'
 
 生成的模组位于 `hyperion/build/`。也可以直接向构建脚本传入 `-Instance` 和 `-Jdk`。构建时会检查五份语言资源的键和占位符。
 
-## 验证
-
-```powershell
-# 离线歌词逻辑
-./testLyrics.ps1
-
-# 在独立客户端里验证文字与工具提示。每次使用新的批次名。
-./verify020.ps1 -Batch local1 -Only mte,rim
-```
-
-截图检查需要 Python、Pillow 和 NumPy。完整回归需要安装对应的兼容模组。测试使用单独的 `h-*` 目录。仓库中的 `clip341.mp4` 是用于验证视频解码的静音彩条测试片。
-
-## 隐私与第三方组件
+## 隐私
 
 设置写入本机 `config/hyperion.properties`。在线歌词默认关闭。主动开启后，只有在播放器和本地均无匹配歌词时，才会使用曲名、歌手和可用的时长请求 LRCLIB。截图隐私模式会停用该请求。
+
+## 许可
+
+Hyperion 自有代码采用 [GNU Lesser General Public License v3.0](LICENSE)（SPDX 标识为 `LGPL-3.0-only`）。可同时查阅 [GNU GPL v3 全文](hyperion/src/main/resources/META-INF/licenses/modern-text-engine/GPL-3.0.txt)。第三方组件保留各自的授权条款。
 
 - [Modern UI 与 Modern Text Engine 来源、修改说明及 LGPL 许可](hyperion/src/main/resources/META-INF/licenses/modern-text-engine/NOTICE.txt)
 - [Hyperion Sans 字体子集的 OFL 许可](hyperion/src/main/resources/assets/hyperion/ui/OFL.txt)

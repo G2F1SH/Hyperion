@@ -151,7 +151,6 @@ Windows 上优先使用本机 Segoe UI Emoji 绘制彩色表情，使用 Nirmala
 - 结果只在内存缓存，至多保留 32 个查询。切歌和暂停会取消旧任务。关闭在线歌词、关闭歌词、离开世界或开启「截图隐私模式」会停用查询并清空匹配缓存。隐私模式同时收起整个音乐岛。已发送的请求无法撤回。
 - 网络在单独的后台线程工作。使用启动器的网络选择，或 Windows 已配置的手动 HTTPS 代理及其例外列表。不修改系统和 JVM 的全局代理设置，不需要播放器登录信息。音乐岛不会控制播放器或下载音频。
 - Windows 以外的平台仍可使用 Hyperion 其他功能。QQ 音乐、网易云音乐等播放器需向 Windows 提供媒体会话。桌面歌词为自绘界面时不一定能直接读取。曲库覆盖率和服务可用性会影响在线结果。
-- 验证使用公开测试曲目和受控的 QQ 音乐、网易云播放事件，实际调用 LRCLIB。另行核对了本机处于暂停状态的 QQ 音乐会话中的曲名、歌手、进度信息和封面。未控制真实播放器进行连续实播。
 
 ## 布局与信息
 
@@ -190,45 +189,8 @@ Windows 上优先使用本机 Segoe UI Emoji 绘制彩色表情，使用 Nirmala
 
 在源码包中的项目目录使用 PowerShell 7 运行 `./build.ps1`。使用 `-Instance` 指定与当前 PCL 版本目录结构相同的 Fabric 实例，使用 `-Jdk` 指定 JDK 25。构建读取本机游戏和 Fabric 依赖，输出至 build 目录。JNA 使用游戏自带版本。
 
-字体、贴图与图标已随源码提供。修改素材时才需要 Python、Pillow、NumPy、fontTools、Noto Sans SC 可变字体、Node、lucide-static 与 @resvg/resvg-js。字体与图标授权见 src/main/resources/assets/hyperion/ui。需要将 Prime PT 的额外字符编入图集时，请设置 PRIME_JAR 指向本机的对应模组文件。测试工具位于源码包的 checks 目录，测试使用单独的临时客户端和本地存档。
+字体、贴图与图标已随源码提供。修改素材时才需要 Python、Pillow、NumPy、fontTools、Noto Sans SC 可变字体、Node、lucide-static 与 @resvg/resvg-js。字体与图标授权见 src/main/resources/assets/hyperion/ui。需要将 Prime PT 的额外字符编入图集时，请设置 PRIME_JAR 指向本机的对应模组文件。
 
-在解压目录中运行以下命令可复测音乐灵动岛。测试会在新目录中启动客户端，用测试数据验证封面开关、歌词、播放进度、位置和隐私模式，不会控制播放器。开始前按照仓库根目录的说明，在当前 PowerShell 窗口设置 HYPERION_INSTANCE 和 JAVA_HOME。
+## 许可
 
-```powershell
-./hyperion/build.ps1
-./runH.ps1 -ProbeName NovaMusic -RunName "h-music-$(Get-Date -Format yyyyMMddHHmmss)"
-```
-
-日志出现 `WORLD_TEST_OK` 且退出码为 0 表示通过。截图位于本次测试目录中的 `screenshots` 文件夹。
-
-运行 `./runH.ps1 -ProbeName NovaGroups -RunName h-groups -Bare` 可验证设置分类、旧配置迁移、搜索、轮盘和重置范围。日志出现 `HYPERION_GROUPS_OK` 且退出码为 0 表示通过。
-
-## 验证范围
-
-源码包附带一段静音测试片 `clip341.mp4`，仅供本地测试。安装模组不需要复制该文件。要验证视频尺寸、旋转、循环、关闭进程和不同容器，在解压目录运行 `./verifyFormats.ps1 -Ffmpeg 'C:\实际路径\ffmpeg.exe'`。该脚本会生成临时测试片，要求 FFmpeg 支持 lavfi、libx264、libvpx-vp9 和 display_rotation。
-
-在已安装本页所列模组的本机实例上，解压并构建后，可在解压目录执行以下测试。脚本会把模组复制到独立测试目录，使用测试账号，按键改动只保存到测试目录。每次使用新的目录名。
-
-```powershell
-./runCompat.ps1 -RunName h-keys -Set Installed -ProbeName NovaBindings
-./runCompat.ps1 -RunName h-modules -Set Installed -ProbeName NovaCompat
-./runCompat.ps1 -RunName h-world -Set Installed -ProbeName NovaInterop
-./runH.ps1 -RunName h-visual -Installed -NoPT -Scale 4 -W 1920 -H 1080 -ProbeName NovaVisuals
-./runCircle33.ps1 -RunName h-circle -Scale 2
-```
-
-分别检查日志中的 `HYPERION_BINDINGS_OK`、`HYPERION_COMPAT_OK`、`WORLD_INTEROP_OK`、`WORLD_VISUAL_OK` 和 `WORLD_INTEROP_OK`，并确认退出码为 0。单独测试模组时可以通过 `-Libraries` 指定存放对应 JAR 的目录，使用 `-Set Mini`、`-Set World`、`-Set Jei` 或 `-Set NoGui`。
-
-可用 `./verify020.ps1 -Batch test1 -Only lang` 检查语言切换、设置与按键搜索、字体预览和静态字图。用 `./verify020.ps1 -Batch test1 -Only worldlang` 在独立世界中检查视频停播与恢复、HUD、轮盘和英语回退。单独指定 `video` 可测视频，`flow` 可测边距和描边动效，`scroll` 可检查重置布局保留原版缩放。每次复测需更换批次名。修改译文后如需补充新字形，依次运行 `tools/typeface.py` 和 `tools/paint.py`，再执行构建。
-
-`./testLyrics.ps1` 运行离线歌词测试。追加 `-Network` 会向 LRCLIB 查询五首固定测试曲，不读取真实播放记录。`./verify020.ps1 -Batch local1` 使用独立游戏客户端执行回归。明确追加 `-Network` 才包含真实歌词接口测试。Jade 用例读取 `compat` 或已安装实例中的 `Jade-mc26.3-Fabric-26.3.5.jar`。描边截图比较需要 Python、Pillow 和 NumPy。可通过 `-Only mte`、`-Only rim` 或 `-Only jade` 分别检查文字引擎、边框和 Jade。
-
-在独立客户端验证了有无 Prime PT 两种环境、资源重载、收藏与轮盘、布局拖动、配置读回、装备和药效提醒、模拟媒体时间轴、隐私遮罩和 F1 隐藏。多人服务器的真实延迟读数未实测。
-
-### 复测文字性能
-
-在源码包根目录执行 `./runText.ps1 -BuildVersion 0.2.0-beta.1 -RunName h-perf1 -ProbeName NovaTextPerf -NoPT -Bare -Scale 3`，可测量 10 种文字操作。每个项目预热 6 轮，再取 11 轮的中位数。计时和内存分配只统计执行该操作的线程。
-
-如需对照旧版，将旧版 `hyperion-0.1.0-beta.1.jar` 放入 `hyperion/build`，执行 `./bench020.ps1 -Batch compare1`。脚本会交错启动两版各 3 次，每次使用独立 JVM，测试客户端不会修改正式实例。可用 `./bench020.ps1 -Batch compare2 -Sustained` 延长测试，每轮操作次数扩大到 8 倍，预热 12 轮后记录 15 轮。新旧版本报告中的耗时差异只对应这些操作，不能换算为游戏帧率提升。
-
-单独比对实机画面时，在源码包根目录执行 `python checkJade.py h-beta020-test1-jade/screenshots` 或 `python checkRim.py h-beta020-test1-rim/screenshots`，将 `test1` 替换为实际批次名。检查使用 Python、Pillow 与 NumPy，Jade 测试画面大小为 1440 × 900。
+Hyperion 自有代码采用 [LGPL-3.0-only](../LICENSE)。移植的 Modern UI 组件、字体和图标保留各自的许可，详见[第三方组件说明](../README.md#许可)。

@@ -1,0 +1,14 @@
+Hyperion
+SPDX-License-Identifier: LGPL-3.0-only
+
+Hyperion's original code is distributed under the GNU Lesser General Public
+License, version 3 only, without any warranty. You may redistribute and
+modify it under the terms of that license.
+
+The complete license texts are included in this JAR at
+META-INF/licenses/modern-text-engine/LGPL-3.0.txt and
+META-INF/licenses/modern-text-engine/GPL-3.0.txt.
+
+The adapted Modern UI components remain LGPL-3.0-or-later.
+See META-INF/licenses/modern-text-engine/NOTICE.txt for their sources.
+The font and icon licenses are in assets/hyperion/ui/.

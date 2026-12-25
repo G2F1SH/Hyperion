@@ -58,9 +58,18 @@ hyperion.properties*
 *.mkv
 *.mov
 *.mp4
-!/clip341.mp4
+
 *.otf
 *.ttc
 *.ttf
 !/hyperion/src/main/resources/assets/hyperion/ui/book.ttf
 !/hyperion/src/main/resources/assets/hyperion/ui/semibold.ttf
+
+# Local verification harness and screenshots
+/checks/
+/run*.ps1
+/verify*.ps1
+/test*.ps1
+/bench*.ps1
+/check*.py
+/docs/preview.jpg
