@@ -1,4 +1,4 @@
-Hyperion 0.2.0-beta.3 | Modern Text Engine components
+Hyperion 0.2.0-beta.4 | Modern Text Engine components
 Port for Minecraft 26.3 and 26.4.x, modified on 2026-12-26.
 
 This distribution includes portions of Modern UI and Modern UI for Minecraft.
@@ -33,7 +33,7 @@ Changes
 Corresponding source and relinking
 
   The matching source is available in either Source code archive at
-  https://github.com/Minecraft-Spectra-dev/Hyperion/releases/tag/v0.2.0-beta.3
+  https://github.com/Minecraft-Spectra-dev/Hyperion/releases/tag/v0.2.0-beta.4
   It includes the modified library sources, Hyperion application sources,
   build script and resources. The library is under
   hyperion/src/main/java/dev/hyperion/vendor/icyllis/modernui/.

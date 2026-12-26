@@ -2,7 +2,7 @@
 
 ![Hyperion · Minecraft 界面自定义模组](docs/Hyperion-06-Landscape.png)
 
-[![Hyperion 0.2.0-beta.3](https://img.shields.io/badge/Hyperion-0.2.0--beta.3-4576D8?style=flat&labelColor=273346)](https://github.com/Minecraft-Spectra-dev/Hyperion/releases/tag/v0.2.0-beta.3)
+[![Hyperion 0.2.0-beta.4](https://img.shields.io/badge/Hyperion-0.2.0--beta.4-4576D8?style=flat&labelColor=273346)](https://github.com/Minecraft-Spectra-dev/Hyperion/releases/tag/v0.2.0-beta.4)
 ![Minecraft 26.3 和 26.4.x](https://img.shields.io/badge/Minecraft-26.3%20%7C%2026.4.x-36865D?style=flat&labelColor=273346)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-B49259?style=flat&labelColor=273346)
 [![LGPL 3.0](https://img.shields.io/badge/License-LGPL--3.0-7662B5?style=flat&labelColor=273346)](LICENSE)
@@ -16,8 +16,8 @@ Hyperion 把常用设置、可拖动的 HUD、现代文字排版和音乐灵动�
 
 | Minecraft | 下载 | 已测试的 Fabric API |
 | --- | --- | --- |
-| 26.4.x | [Hyperion beta.3 · mc26.4](https://github.com/Minecraft-Spectra-dev/Hyperion/releases/download/v0.2.0-beta.3/hyperion-0.2.0-beta.3%2Bmc26.4.jar) | 26.4 用 0.169.4，26.4.1 用 0.170.1 |
-| 26.3 | [Hyperion beta.3 · mc26.3](https://github.com/Minecraft-Spectra-dev/Hyperion/releases/download/v0.2.0-beta.3/hyperion-0.2.0-beta.3%2Bmc26.3.jar) | 0.166.2 |
+| 26.4.x | [Hyperion beta.4 · mc26.4](https://github.com/Minecraft-Spectra-dev/Hyperion/releases/download/v0.2.0-beta.4/hyperion-0.2.0-beta.4%2Bmc26.4.jar) | 26.4 用 0.169.4，26.4.1 用 0.170.1 |
+| 26.3 | [Hyperion beta.4 · mc26.3](https://github.com/Minecraft-Spectra-dev/Hyperion/releases/download/v0.2.0-beta.4/hyperion-0.2.0-beta.4%2Bmc26.3.jar) | 0.166.2 |
 
 | 入口 | 功能 |
 | --- | --- |
@@ -27,7 +27,7 @@ Hyperion 把常用设置、可拖动的 HUD、现代文字排版和音乐灵动�
 | 界面外观 | 字体、工具提示、液态玻璃、背景、主菜单和地图样式 |
 | 音乐岛 | 播放状态、封面、同步歌词、进度与偏移 |
 
-**VoxLumen 光追侧栏**适用于 26.4.x。在「模组设置」或原版「视频设置」中打开 VoxLumen，可切换停靠侧、收起面板或按住 P 对比画面。侧栏跟随已安装版本生成菜单和选项。按 Esc 放弃预览，点击「应用」才保存。
+**VoxLumen 光追侧栏**适用于 26.4.x。安装 VoxLumen 后，在「模组设置」或原版「视频设置」中打开侧栏。点击模组卡片或侧栏标题旁的星标，即可从「我的收藏」和快捷轮盘直达。左侧分类栏可独立滚动，调色选项随已安装的版本更新。按住 P 对比画面，按 Esc 放弃预览，点击「应用」保存。
 
 可选联动还包括 Xaero’s Minimap、Xaero’s World Map、JEI 和 Jade。请按需另行安装。Hyperion 不捆绑其他模组，也不改动它们的 JAR。
 

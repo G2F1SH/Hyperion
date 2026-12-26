@@ -134,6 +134,13 @@ final class Appearance {
         return keys;
     }
     void favorites(Collection<String> keys){extraValue("favorites",String.join(",",keys));}
+    boolean toggleFavorite(String key){
+        var keys=favorites();
+        boolean added=!keys.remove(key);
+        if(added)keys.add(key);
+        favorites(keys);
+        return added;
+    }
     void saveExtras(Map<String,String> updates)throws IOException{
         Properties before=(Properties)properties.clone();
         boolean pending=dirty;

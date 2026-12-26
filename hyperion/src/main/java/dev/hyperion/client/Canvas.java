@@ -26,6 +26,7 @@ final class Canvas {
     static final Identifier BASE=Identifier.fromNamespaceAndPath(MOD,"textures/panel.png");
     static final Identifier GLAZE=Identifier.fromNamespaceAndPath(MOD,"textures/glaze.png");
     private static final Identifier WORDMARK=Identifier.fromNamespaceAndPath(MOD,"textures/wordmark.png");
+    private static final Identifier VOX_LOGO=Identifier.fromNamespaceAndPath(MOD,"textures/voxlumen.png");
     void wordmark(float x,float y,float width){
         var pose=g.pose();
         pose.pushMatrix();
@@ -107,8 +108,15 @@ final class Canvas {
             quad(r,x+w-d,top,d,dh,tint,r.w-s,v,s,sh);
         }
     }
-    void icon(String name,float x,float y,float sz,int color){draw(name,x-sz/2,y-sz/2,sz,sz,color,1);}
+    void icon(String name,float x,float y,float sz,int color){icon(name,x,y,sz,color,1);}
     void icon(String name,float x,float y,float sz,int color,float opacity){
+        if(Catalog.VOX.equals(name)){
+            translate(x-sz/2,y-sz/2);
+            g.pose().scale(sz/128);
+            g.blit(GuiDraw.TEXTURED,VOX_LOGO,0,0,0f,0f,128,128,128,128,argb(WHITE,opacity));
+            restore();
+            return;
+        }
         draw(name,x-sz/2,y-sz/2,sz,sz,color,opacity);
     }
     void save(float centerX,float centerY,float scale){

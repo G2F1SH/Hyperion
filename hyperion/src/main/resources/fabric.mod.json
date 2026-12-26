@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "hyperion",
-  "version": "0.2.0-beta.3",
+  "version": "0.2.0-beta.4",
   "name": "Hyperion",
   "license": "LGPL-3.0-only",
   "description": "Customizable HUD, Modern Text Engine, survival alerts, music island and client settings.",

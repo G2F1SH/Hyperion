@@ -56,13 +56,19 @@ public final class PanelScreen extends ClientScreen {
         }
         return list;
     }
-    private boolean canStar(Item t){return !catalog.entries.containsKey(t);}
+    private boolean preference(Item t){return !catalog.entries.containsKey(t);}
+    private boolean canStar(Item t){return preference(t)||t.shortcut();}
     private void star(Item t){
         if(!canStar(t))return;
-        boolean add=!favorites.remove(t.key);
-        if(add)favorites.add(t.key);
-        appearance.favorites(favorites);
+        boolean add=appearance.toggleFavorite(t.key);
         if(saveAppearance())feedback(add?UiLang.tr("panel.star"):UiLang.tr("panel.unstar"),false);
+        syncFavorites();
+    }
+    private void syncFavorites(){
+        var current=appearance.favorites();
+        if(favorites.equals(current))return;
+        favorites.clear();
+        favorites.addAll(current);
         if(tab==SAVED&&query.isBlank()){
             float old=goalScroll;
             refresh();
@@ -70,6 +76,7 @@ public final class PanelScreen extends ClientScreen {
         }
     }
     private float starX(Item t){
+        if(t.shortcut())return 285;
         return Math.min(titleRoom(t)+83,83+new Canvas(null,font).width(t.name(),18,true));
     }
     private int titleRoom(Item t){
@@ -78,7 +85,9 @@ public final class PanelScreen extends ClientScreen {
             default->t.slider()?155:177;
         };
     }
-    static String icon(Item item){
+    String icon(Item item){
+        var entry=catalog.entries.get(item);
+        if(entry!=null)return entry.icon();
         if(Tools.items.contains(item))return Tools.icon(item);
         if(HudSettings.items.contains(item))return HudSettings.icons[HudSettings.items.indexOf(item)];
         return Appearance.icons[Appearance.items.indexOf(item)];
@@ -96,7 +105,14 @@ public final class PanelScreen extends ClientScreen {
         activeSection[tab]=i;refresh();blurSearch();
     }
     void wheelAction(Item t){
-        if(read(t) instanceof Boolean){
+        if(t.shortcut()){
+            // Wheel shortcuts return directly to the game, without an intermediate panel.
+            try{catalog.entries.get(t).action().open(null);}
+            catch(ReflectiveOperationException|LinkageError|RuntimeException e){
+                HyperionClient.hud.notifyUser(UiLang.tr("panel.failed"));
+                HyperionClient.report(e);
+            }
+        }else if(read(t) instanceof Boolean){
             change(t,0);
             HyperionClient.hud.notifyUser(error?notice:t.name()+"  ·  "+value(t,read(t)));
         }else{
@@ -118,6 +134,7 @@ public final class PanelScreen extends ClientScreen {
         public String hint(){return UiLang.label(hint);}
         boolean slider(){return hi>lo;}
         boolean swatches(){return key.equals("accent");}
+        boolean shortcut(){return group==MODS&&key.equals(Catalog.VOX);}
     }
     final List<Item> allItems=new ArrayList<>();
     final Catalog catalog;
@@ -142,6 +159,7 @@ public final class PanelScreen extends ClientScreen {
     }
     boolean adjustingGamma(){return sliding!=null&&sliding.key.equals("gamma_percent");}
     String actionLabel(Item t){
+        if(t.shortcut())return UiLang.tr("value.open");
         return read(t) instanceof Boolean b?value(t,!b):UiLang.tr("value.edit");
     }
     String value(Item t,Object v){
@@ -235,6 +253,7 @@ public final class PanelScreen extends ClientScreen {
         return item.key.equals("glass")||item.key.equals("detailed")||item.key.equals("hud_right");
     }
     @Override protected void init(){
+        syncFavorites();
         // Search uses vanilla keyboard, IME, clipboard and selection handling.
         // Its visual layer and caret are painted at the same scale as the panel.
         search=addWidget(new EditBox(font,0,0,100,16,Component.literal(UiLang.tr("panel.search"))));
@@ -718,10 +737,7 @@ public final class PanelScreen extends ClientScreen {
         c.draw("tile",20,18,34,34,accent,.125f+.055f*m.hot);
         c.icon(icon(item),37,35,21,accent);
         c.bounded(item.name(),66,35,18,true,BODY,titleRoom(item));
-        boolean saved=favorites.contains(item.key);
-        if(starOver==item)c.icon("starDot",starX(item),35,27,0xffce74,.14f);
-        c.icon(saved?"saved":"star",starX(item),35,16,saved||starOver==item?0xffce74:SUB,
-            saved||starOver==item?1:.38f+.48f*m.hot);
+        drawStar(c,item,m);
         if(item.swatches())swatches(c,item);
         else if(toggle){
             float knob=m.value;
@@ -779,12 +795,20 @@ public final class PanelScreen extends ClientScreen {
         }
         c.restore();c.restore();
     }
+    private void drawStar(Canvas c,Item item,Motion m){
+        boolean saved=favorites.contains(item.key);
+        float x=starX(item);
+        if(starOver==item)c.icon("starDot",x,35,27,0xffce74,.14f);
+        c.icon(saved?"saved":"star",x,35,item.shortcut()?19:16,saved||starOver==item?0xffce74:SUB,
+            saved||starOver==item?1:(item.shortcut()?.72f:.38f)+.48f*m.hot);
+    }
     private void drawLink(Canvas c,Item item,Catalog.Entry e,Motion m){
         boolean editing=recording==item;
         int accent=e.accent();
         c.draw("tile",20,18,36,36,accent,.13f+.07f*m.hot);
-        c.icon(e.icon(),38,36,22,accent);
-        c.text(c.fit(item.name(),19,true,237),68,36,19,true,BODY);
+        c.icon(e.icon(),38,36,item.shortcut()?30:22,accent);
+        c.text(c.fit(item.name(),19,true,item.shortcut()?198:237),68,36,19,true,BODY);
+        if(item.shortcut())drawStar(c,item,m);
         if(e.binding()!=null){
             String name=editing?"…":e.binding().getTranslatedKeyMessage().getString();
             name=c.fit(name,15,true,105);
@@ -942,7 +966,7 @@ public final class PanelScreen extends ClientScreen {
         String category=tabTitle(tab);
         String section=sections().isEmpty()?"":UiLang.tr(sections().get(activeSection[tab]).name);
         String title=UiLang.format("panel.confirm_title",section.isEmpty()?category:category+" · "+section);
-        int count=(int)cards.stream().filter(this::canStar).count();
+        int count=(int)cards.stream().filter(this::preference).count();
         if(!section.isEmpty()&&c.width(title,19,true)>319){
             c.bounded(category,90,35,14,false,SUB,319);
             c.bounded(UiLang.format("panel.confirm_title",section),90,61,21,true,BODY,319);
@@ -974,7 +998,7 @@ public final class PanelScreen extends ClientScreen {
     }
     private void apply(Item item,Object v,boolean restore){
         try{
-            if(!canStar(item))return;
+            if(!preference(item))return;
             appearance.set(item.key,v);
             if(!restore&&item.key.equals("gamma_percent"))appearance.set("gamma_override",true);
             if(saveAppearance())feedback(UiLang.format(restore?"panel.restored":"panel.saved",item.name()),false);
@@ -988,7 +1012,7 @@ public final class PanelScreen extends ClientScreen {
         try{
             int scope=scope();
             if(scope<0)return;
-            for(Item t:cards)if(canStar(t))appearance.set(t.key,original(t));
+            for(Item t:cards)if(preference(t))appearance.set(t.key,original(t));
             if(saveAppearance())feedback(UiLang.tr("panel.page_reset"),false);
         }catch(RuntimeException|LinkageError e){
             feedback(UiLang.tr("panel.reset_error"),true);

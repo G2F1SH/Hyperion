@@ -54,7 +54,7 @@ final class WheelScreen extends ClientScreen {
         c.icon("wheelRing",0,0,311,WHITE,.32f);
         c.icon("wheelCore",0,0,176,WHITE);
         var selected=hover>=0?items.get(page*8+hover):null;
-        c.icon(selected==null?"wheel":PanelScreen.icon(selected),0,-24,27,accent);
+        c.icon(selected==null?"wheel":panel.icon(selected),0,-24,27,accent);
         String title=selected!=null?selected.name():UiLang.tr(items.isEmpty()?"panel.empty":"bind.wheel");
         c.centered(title,0,8,16,true,BODY,134);
         c.centered(pages>1?(page+1)+" / "+pages:selected==null?"Hyperion":panel.actionLabel(selected),0,34,13,true,SUB,116);
@@ -69,19 +69,20 @@ final class WheelScreen extends ClientScreen {
             c.draw("slot",-59,-53,118,106);
             c.draw("slotMask",-47,-41,94,82,accent,u*.22f);
             c.draw("slotFocus",-47,-41,94,82,accent,u);
-            c.icon(PanelScreen.icon(t),0,-16,23,blend(accent,WHITE,u*.65f));
+            c.icon(panel.icon(t),0,-16,23,blend(accent,WHITE,u*.65f));
             String name=switch(t.key()){
                 case "fps"->UiLang.tr("wheel.fps");
                 case "privacy"->UiLang.tr("wheel.privacy");
                 case "gear_warn"->UiLang.tr("wheel.gear");
                 case "effect_warn"->UiLang.tr("wheel.effects");
                 case "modern_text"->UiLang.tr("wheel.text");
+                case Catalog.VOX->"VoxLumen";
                 default->t.name();
             };
             c.centered(name,0,9,14,true,BODY,82);
             Object v=panel.read(t);
             if(v instanceof Boolean b)c.rail(-9,26,18,4,b?MINT:0x797979,1);
-            else c.center(c.fit(panel.value(t,v),12,true,80),0,28,12,true,SUB);
+            else c.center(c.fit(t.shortcut()?panel.actionLabel(t):panel.value(t,v),12,true,80),0,28,12,true,SUB);
             c.restore();
         }
         c.restore();ModernText.flush();
