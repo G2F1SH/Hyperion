@@ -59,12 +59,13 @@ final class EngineFace extends OutlineFont {
     private static Font lastCustom;
     private static boolean lastEmoji;
     static FontCollection load(){
-        Font custom=FontLibrary.current();
+        var selection=FontLibrary.active();
+        Font custom=selection.face();
         boolean emoji=Detail.EMOJI.on();
         if(lastCollection!=null && lastCustom==custom && lastEmoji==emoji)return lastCollection;
         ArrayList<FontFamily> families=new ArrayList<>(7);
         if(Detail.EMOJI.on())system(families,"seguiemj.ttf",true,false);
-        if(FontLibrary.current()!=null)families.add(family(ModernText.face(false),FontLibrary.path().toString(),null,null,false,false));
+        if(custom!=null)families.add(family(ModernText.face(false),selection.path().toString(),null,null,false,true));
         families.add(family(ModernText.bundled(false),BOOK,ModernText.bundled(true),HEAVY,false,false));
         system(families,"Nirmala.ttc",false,true);
         system(families,"LeelawUI.ttf",false,true);

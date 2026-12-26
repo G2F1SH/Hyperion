@@ -17,6 +17,7 @@ final class NativeType {
     record Raster(int[] argb,int w,int h,int left,int top,boolean color,boolean sdf){}
     static final Path OS=Path.of(System.getenv().getOrDefault("WINDIR","C:/Windows"),"Fonts");
     private static final Map<String,Face> faces=new HashMap<>();
+    private static Face external;
     private static long library;
     private static boolean missing;
     private static final Set<String> unavailable=new HashSet<>();
@@ -108,6 +109,7 @@ final class NativeType {
         private int restore(byte value,int a){return Math.min(255,((value&255)*255+a/2)/a);}
     }
     static synchronized Face face(String name){
+        if(external!=null&&external.backing!=FontLibrary.active().bytes())releasePreviousFont();
         if(missing||unavailable.contains(name))return null;
         Face current=faces.get(name);
         if(current!=null)return current;
@@ -117,25 +119,44 @@ final class NativeType {
                 if(FT_Init_FreeType(out)!=0){missing=true;return null;}
                 library=out.get(0);
             }
-            byte[] data;
-            if(name.startsWith("/assets/")){
-                try(var in=NativeType.class.getResourceAsStream(name)){if(in==null)throw new FileNotFoundException(name);data=in.readAllBytes();}
+            ByteBuffer storage;
+            boolean local=!name.startsWith("/assets/")&&Path.of(name).isAbsolute();
+            if(local){
+                var choice=FontLibrary.active();
+                if(choice.path()==null||!choice.path().toString().equals(name))return null;
+                storage=choice.bytes();
             }else{
-                Path path=OS.resolve(name);
-                if(!Files.isRegularFile(path)||Files.size(path)>128L*1024*1024){unavailable.add(name);return null;}
-                data=Files.readAllBytes(path);
+                byte[] data;
+                if(name.startsWith("/assets/")){
+                    try(var in=NativeType.class.getResourceAsStream(name)){if(in==null)throw new FileNotFoundException(name);data=in.readAllBytes();}
+                }else{
+                    Path path=OS.resolve(name);
+                    if(!Files.isRegularFile(path)||Files.size(path)>FontLibrary.MAX_BYTES){unavailable.add(name);return null;}
+                    data=Files.readAllBytes(path);
+                }
+                storage=ByteBuffer.allocateDirect(data.length).put(data).flip();
             }
-            ByteBuffer storage=ByteBuffer.allocateDirect(data.length).put(data).flip();
             if(FT_New_Memory_Face(library,storage,0,out)!=0){unavailable.add(name);return null;}
             Face found=new Face(storage,FT_Face.create(out.get(0)),name);
+            if(local)external=found;
             faces.put(name,found);return found;
         }catch(IOException|RuntimeException ex){unavailable.add(name);return null;}
         catch(LinkageError ex){missing=true;return null;}
     }
+    /** Drop a preview after the layout and atlas caches have released its glyphs. */
+    static synchronized void releasePreviousFont(){
+        Face old=external;
+        if(old!=null&&old.backing!=FontLibrary.active().bytes()){
+            faces.remove(old.file);
+            synchronized(old){old.closed=true;FT_Done_Face(old.ft);}
+            external=null;
+        }
+        unavailable.removeIf(name->!name.startsWith("/assets/")&&Path.of(name).isAbsolute());
+    }
     static synchronized void close(){
         missing=true;
         for(Face f:faces.values())synchronized(f){f.closed=true;FT_Done_Face(f.ft);}
-        faces.clear();unavailable.clear();
+        faces.clear();unavailable.clear();external=null;
         if(library!=0)FT_Done_FreeType(library);
         library=0;
     }

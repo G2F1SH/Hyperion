@@ -137,6 +137,18 @@ final class Appearance {
         return keys;
     }
     void favorites(Collection<String> keys){extraValue("favorites",String.join(",",keys));}
+    void saveExtras(Map<String,String> updates)throws IOException{
+        Properties before=(Properties)properties.clone();
+        boolean pending=dirty;
+        try{
+            updates.forEach(this::extraValue);
+            save();
+        }catch(IOException|RuntimeException failure){
+            properties.clear();properties.putAll(before);
+            dirty=pending;
+            throw failure;
+        }
+    }
     void save()throws IOException{
         if(!dirty)return;
         if(unreadable)throw new IOException("Could not read "+file+" so it was left unchanged");

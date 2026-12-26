@@ -72,7 +72,7 @@ public final class GameText implements GlyphSource {
     static void tick(Minecraft mc){
         if(MteBridge.languageChanged()||refresh){
             refresh=false;
-            close();ModernText.reset();
+            close();ModernText.reset();NativeType.releasePreviousFont();
             if(mc.level!=null)mc.gui.hud.getChat().rescaleChat();
         }
         boolean active=handles(FontDescription.DEFAULT);

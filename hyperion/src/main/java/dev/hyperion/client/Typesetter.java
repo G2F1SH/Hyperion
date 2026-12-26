@@ -19,7 +19,8 @@ public final class Typesetter {
         int cp=key.cp;
         var files=new ArrayList<String>(7);
         if(key.emoji)files.add("seguiemj.ttf");
-        if(FontLibrary.path()!=null)files.add(FontLibrary.path().toString());
+        var chosen=FontLibrary.path();
+        if(chosen!=null)files.add(chosen.toString());
         if(cp>=0x900&&cp<0xe00)files.add("Nirmala.ttc");
         if(cp>=0xe00&&cp<0xf00)files.add("LeelawUI.ttf");
         if(cp>=0x590&&cp<=0x8ff)files.add(key.bold?"arialbd.ttf":"arial.ttf");

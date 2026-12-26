@@ -27,6 +27,7 @@ final class DetailScreen extends Screen {
     private final Detail[][] groups;
     private final EnumMap<Detail,Integer> saved=new EnumMap<>(Detail.class);
     private final FontLibrary.Choice oldFont=FontLibrary.snapshot();
+    private java.util.concurrent.CompletableFuture<FontLibrary.Choice> pending;
     private String status="";
     private int tab,focus=-1;
     private Detail drag;
@@ -35,6 +36,7 @@ final class DetailScreen extends Screen {
     DetailScreen(PanelScreen p,boolean tooltip){
         super(Component.translatable(tooltip?"hyperion.option.tip_edit":"hyperion.option.font_edit"));
         parent=p;tips=tooltip;groups=tips?TIPS:TEXT;
+        if(!tips&&FontLibrary.unavailable())status=UiLang.tr("fonts.missing");
         for(Detail[] group:groups)for(Detail t:group)saved.put(t,t.get());
         if(!p.query.isBlank()){
             String query=UiLang.fold(p.query.strip());
@@ -44,7 +46,8 @@ final class DetailScreen extends Screen {
     }
     static String terms(String id){
         if(!id.equals("tip_edit")&&!id.equals("font_edit"))return "";
-        StringBuilder s=new StringBuilder(id.equals("tip_edit")?"tooltip":"TTF OTF HarfBuzz SDF emoji");
+        StringBuilder s=new StringBuilder(id.equals("tip_edit")?"tooltip":"TTF OTF TTC HarfBuzz SDF emoji "+
+                UiLang.searchLabels("@fonts.title")+" "+UiLang.searchLabels("@fonts.system"));
         for(Detail[] group:id.equals("tip_edit")?TIPS:TEXT)for(Detail t:group)s.append(' ').append(UiLang.searchLabels("@"+t.key));
         return s.toString();
     }
@@ -108,7 +111,12 @@ final class DetailScreen extends Screen {
                         c.icon("swatch",pos,cy,21,palette[n]);c.icon("swatchRim",pos,cy,21,WHITE);
                         if(palette[n]==t.get())c.icon("ring",pos,cy,25,accent);
                     }
-                }else if(t==FONT||t==RTL){
+                }else if(t==FONT){
+                    c.sliced("dockButton",433,cy-18,239,36,10,accent,over?.21f:.12f);
+                    c.icon("font",454,cy,17,accent);
+                    c.bounded(value(t),472,cy,15,true,accent,164);
+                    c.icon("next",652,cy,17,accent);
+                }else if(t==RTL){
                     c.icon("minus",473,cy,16,SUB);c.icon("plus",657,cy,16,SUB);
                     c.centered(value(t),565,cy,15,true,accent,151);
                 }else{
@@ -150,7 +158,13 @@ final class DetailScreen extends Screen {
             if(tips&&tab==2)
                 c.centered(UiLang.tr(!TOOLTIPS.on()?"detail.tips_off":STROKE.get()==0?"detail.no_rim":
                      FLOW.on()?"detail.flow_live":"detail.flow_still"),846,487,15,false,SUB,250);
-            if(!tips)c.centered(UiLang.tr("detail.font_drop"),846,487,15,false,SUB,250);
+            if(!tips){
+                boolean over=x>=733&&x<958&&y>=464&&y<507;
+                if(over)g.requestCursor(CursorTypes.POINTING_HAND);
+                c.sliced("dockButton",733,464,225,43,11,accent,over?.18f:.09f);
+                c.icon("folder",758,485,19,accent);
+                c.centered(UiLang.tr("fonts.title"),858,485,16,true,accent,169);
+            }
             if(!status.isEmpty())c.bounded(status,366,564,15,true,WARM,314);
             c.icon("reset",263,564,20,accent);
             c.bounded(UiLang.tr("detail.reset"),284,564,15,true,BODY,80);
@@ -166,17 +180,19 @@ final class DetailScreen extends Screen {
         if((!tips||t==RTL)&&t!=GRID&&t!=BASELINE)GameText.invalidate();
     }
     private void change(Detail t,int n){
-        if(t==FONT&&FontLibrary.snapshot().face()==null){status=UiLang.tr("detail.font_drop");return;}
+        if(t==FONT){openFonts();return;}
         if(t.swatch){
             var c=colors(t);int i=0;while(i<c.length&&c[i]!=t.get())i++;
             set(t,c[Math.floorMod(i+n,c.length)]);
-        }else if(t.toggle()||t==FONT||t==RTL)set(t,Math.floorMod(t.get()+n,t.max+1));
+        }else if(t.toggle()||t==RTL)set(t,Math.floorMod(t.get()+n,t.max+1));
         else set(t,t.get()+n);
     }
     private void slide(float x){set(drag,drag.min+Math.round(clamp((x-465)/139)*(drag.max-drag.min)));}
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean twice){
         if(e.buttonInfo().button()!=MOUSE_BUTTON_LEFT)return false;
         float x=((float)e.x()-ox)/k,y=((float)e.y()-oy)/k;status="";
+        if(pending!=null)return true;
+        if(!tips&&x>=733&&x<958&&y>=464&&y<507){openFonts();return true;}
         int page=Math.round((y-125)/54);
         if(x>=18&&x<197&&page>=0&&page<groups.length&&Math.abs(y-125-page*54)<=23){
             tab=page;focus=-1;drag=null;return true;
@@ -204,29 +220,48 @@ final class DetailScreen extends Screen {
     }
     @Override public boolean mouseReleased(MouseButtonEvent e){drag=null;return true;}
     @Override public boolean keyPressed(KeyEvent e){
+        if(pending!=null&&e.key()!=KEY_ESCAPE)return true;
         switch(e.key()){
             case KEY_TAB->{tab=Math.floorMod(tab+(e.hasShiftDown()?-1:1),groups.length);focus=-1;drag=null;}
             case KEY_UP,KEY_DOWN->focus=Math.floorMod(focus+(e.key()==KEY_UP?-1:1),groups[tab].length);
             case KEY_SPACE,KEY_LEFT,KEY_RIGHT->{if(focus>=0)change(groups[tab][focus],e.key()==KEY_LEFT?-1:1);}
-            case KEY_RETURN,KEY_NUMPADENTER->save();
+            case KEY_RETURN,KEY_NUMPADENTER->{
+                if(!tips&&tab==0&&focus==0)openFonts();else save();
+            }
             case KEY_ESCAPE->onClose();
             default->{return super.keyPressed(e);}
         }
         return true;
     }
+    void openFonts(){
+        if(!tips&&pending==null)minecraft.gui.setScreen(new FontPickerScreen(this,parent));
+    }
+    void fontChosen(){tab=0;focus=-1;status="";}
     @Override public void onFilesDrop(List<Path> paths){
         if(tips||paths.isEmpty())return;
-        try{FontLibrary.open(paths.getFirst());FONT.set(1);GameText.invalidate();tab=0;focus=0;status="";}
-        catch(Exception ex){status=UiLang.tr("detail.font_error");}
+        if(pending!=null)pending.cancel(false);
+        pending=FontLibrary.request(paths.stream().filter(FontLibrary::accepts).findFirst().orElse(paths.getFirst()));
+        status=UiLang.tr("fonts.loading");
+    }
+    @Override public void tick(){
+        if(pending==null||!pending.isDone())return;
+        try{FontLibrary.activate(pending.join());fontChosen();}
+        catch(RuntimeException ex){status=UiLang.tr("detail.font_error");}
+        finally{pending=null;}
     }
     void save(){
+        if(pending!=null)return;
         try{
-            saved.keySet().forEach(d->d.persist(parent.appearance));
-            if(!tips)FontLibrary.save(parent.appearance);
-            parent.appearance.save();committed=true;onClose();
-        }catch(java.io.IOException e){status=UiLang.tr("layout.failed");}
+            var changes=new LinkedHashMap<String,String>();
+            saved.keySet().forEach(d->changes.put(d.key,Integer.toString(d.get())));
+            if(!tips)FontLibrary.settings(parent.appearance,changes);
+            parent.appearance.saveExtras(changes);
+            if(!tips)FontLibrary.saved();
+            committed=true;onClose();
+        }catch(java.io.IOException|SecurityException e){status=UiLang.tr("layout.failed");}
     }
     @Override public void onClose(){
+        if(pending!=null){pending.cancel(false);pending=null;}
         if(!committed){
             saved.forEach(Detail::set);FontLibrary.restore(oldFont);GameText.invalidate();
         }
