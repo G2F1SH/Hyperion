@@ -13,7 +13,7 @@ public final class Scrolling {
         return a!=null&&a.enabled("smooth_scroll")&&a.enabled("motion");
     }
     public static boolean wheel(AbstractScrollArea area,double delta){
-        if(!enabled()||!area.visible||delta==0||!Double.isFinite(delta))return false;
+        if(!enabled()||!ClientScreen.visible(area)||delta==0||!Double.isFinite(delta))return false;
         int max=area.maxScrollAmount();
         if(max<1)return false;
         double now=area.scrollAmount();

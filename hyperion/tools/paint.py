@@ -4,7 +4,7 @@ Run only when editing the artwork. The Fabric build uses the finished sprites.
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageColor, ImageChops
 from fontTools.ttLib import TTFont
-import math, os, random, string, zipfile, json
+import math, os, random, string, json
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -12,9 +12,6 @@ ASSET = ROOT/'src/main/resources/assets/hyperion'
 UI = ASSET/'ui'
 TEX = ASSET/'textures'
 fontfile = os.getenv('PANEL_FONT','C:/Windows/Fonts/NotoSansSC-VF.ttf')
-PT = os.getenv('PRIME_JAR','prime-pt-0.1.1.jar')
-if not Path(PT).is_file() and Path(PT+'.disabled').is_file():
-    PT+='.disabled'
 TEX.mkdir(exist_ok=True)
 UI.mkdir(exist_ok=True)
 S=2
@@ -341,10 +338,6 @@ def font_table():
     with TTFont(fontfile) as font:
         supported=font.getBestCmap().keys()
     chars.update("∞迅捷鹦鹉螺息冰冻飘浮水下呼吸速度缓慢急迫挖掘疲劳力量瞬间治疗伤害跳跃提升反胃生命恢复抗性防火水肺隐身失明夜视饥饿虚弱中毒凋零生命提升伤害吸收饱和发光漂浮幸运霉运缓降潮涌能量海豚的恩惠不祥之兆村庄英雄黑暗试炼袭击蓄风盘丝渗浆寄生生命北南东西未知左右键小鼠标侧滚轮空格退输入法")
-    if Path(PT).is_file():
-        with zipfile.ZipFile(PT) as z:
-            lang=json.loads(z.read(next(n for n in z.namelist() if n.endswith('/zh_cn.json'))))
-            chars.update(''.join(v for key,v in lang.items() if key.startswith('primept.settings.')))
     for face,weight in [('m',450),('b',610)]:
         ft=ImageFont.truetype(fontfile,36)
         ft.set_variation_by_axes([weight])

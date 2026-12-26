@@ -5,18 +5,15 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.IntBuffer;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.*;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.font.GlyphRenderTypes;
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
 import java.util.*;
 import static dev.hyperion.client.Detail.*;
 
 /** Aligned skyline atlas. Each packed rectangle owns all of its mip levels. */
-final class TypeAtlas extends AbstractTexture {
+final class TypeAtlas extends AtlasTexture {
     private static final int SIDE=512,UNIT=4;
     private static final List<TypeAtlas> pages=new ArrayList<>();
     private static final Map<Key,Tile> tiles=new HashMap<>();
@@ -32,23 +29,21 @@ final class TypeAtlas extends AbstractTexture {
     private final GlyphRenderTypes renderTypes;
     private final int levels;
     private TypeAtlas(){
-        id=Identifier.fromNamespaceAndPath("hyperion","dynamic/modern_"+pages.size());
-        levels=MIPS.on()?3:1;
-        var device=RenderSystem.getDevice();
-        texture=device.createTexture(id::toString,GpuTexture.USAGE_COPY_DST|GpuTexture.USAGE_TEXTURE_BINDING,GpuFormat.RGBA8_UNORM,SIDE,SIDE,1,levels);
-        textureView=device.createTextureView(texture);
-        sampler=RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR,levels>1);
+        this(Identifier.fromNamespaceAndPath("hyperion","dynamic/modern_"+pages.size()),MIPS.on()?3:1);
+    }
+    private TypeAtlas(Identifier id,int levels){
+        super(id,SIDE,levels);
+        this.id=id;
+        this.levels=levels;
         renderTypes=GlyphRenderTypes.createForColorTexture(id);
         views.add(textureView);
-        Minecraft.getInstance().getTextureManager().register(id,this);
     }
     static boolean owns(GpuTextureView v){return views.contains(v);}
     static int count(){return tiles.size();}
     static int pageCount(){return pages.size();}
     static boolean exhausted(){return tiles.size()>=16384||pages.size()>=48;}
     static void clear(){
-        var manager=Minecraft.getInstance().getTextureManager();
-        for(var p:pages)manager.release(p.id);
+        for(var p:pages)ClientTexture.release(p.id);
         pages.clear();views.clear();tiles.clear();
         staging=new int[0];bytes=null;ints=null;
     }
@@ -65,7 +60,7 @@ final class TypeAtlas extends AbstractTexture {
     }
     record Tile(TypeAtlas page,int x,int y,int w,int h,int left,int top,float px,boolean color){
         void blit(net.minecraft.client.gui.GuiGraphicsExtractor g,int tint){
-            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,page.id,0,0,
+            g.blit(GuiDraw.TEXTURED,page.id,0,0,
                     (float)x,(float)y,w,h,SIDE,SIDE,tint);
         }
         BakedSheetGlyph bake(GlyphInfo info,float em){

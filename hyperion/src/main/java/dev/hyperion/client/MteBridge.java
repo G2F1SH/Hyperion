@@ -19,7 +19,7 @@ import java.util.Locale;
 import java.util.function.BiConsumer;
 
 /**
- * Adapter between the Modern UI text engine and Minecraft 26.3's PreparedTextBuilder.
+ * Adapter between the Modern UI text engine and Minecraft's PreparedTextBuilder.
  * Keep Minecraft's own effects, background, hover and click geometry. A renderer using
  * the public Font interface sees the very same layout as the measuring path.
  */
@@ -56,7 +56,7 @@ public final class MteBridge {
             session=new Session();
             if(!announced){
                 System.getLogger("Hyperion").log(System.Logger.Level.INFO,
-                    "Modern Text Engine | ModernUI-MC 4724428a0be6 + Core 3.13.0 | Hyperion 26.3 adapter");
+                    "Modern Text Engine | ModernUI-MC 4724428a0be6 + Core 3.13.0 | Hyperion "+HyperionClient.GAME_VERSION+" adapter");
                 announced=true;
             }
         }

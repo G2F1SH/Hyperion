@@ -4,14 +4,11 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.joml.Matrix3x2f;
 import static dev.hyperion.client.PanelScreen.*;
 
@@ -68,8 +65,8 @@ final class LiquidLens implements AutoCloseable {
 
     private record Rim(LiquidLens owner,RenderTarget source,TextureTarget target,TextureSetup textureSetup,
                        Matrix3x2f pose,ScreenRectangle bounds,float ux,float vy,float strength,int tint)
-            implements GuiElementRenderState {
-        @Override public RenderPipeline pipeline(){return RenderPipelines.GUI_TEXTURED;}
+            implements GuiDraw.Image {
+
         @Override public ScreenRectangle scissorArea(){return null;}
         @Override public void buildVertices(VertexConsumer out){
             // At mesh preparation the panorama/level is complete and the GUI hasn't been drawn.

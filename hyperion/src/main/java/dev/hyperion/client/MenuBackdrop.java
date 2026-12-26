@@ -11,8 +11,6 @@ import javax.imageio.ImageIO;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /** One local image or silent loop shared across menu screens. Texture access stays on the client. */
@@ -21,7 +19,7 @@ public final class MenuBackdrop {
     private static final Identifier ID=Identifier.fromNamespaceAndPath("hyperion","dynamic/menu");
     private static String loaded="";
     private static String error="";
-    private static DynamicTexture texture;
+    private static ClientTexture texture;
     private static MenuVideo video;
     private static long lastDraw;
     private static int iw,ih;
@@ -95,21 +93,21 @@ public final class MenuBackdrop {
     static void invalidate(){
         if(video!=null){video.close();video=null;}
         if(texture!=null){
-            Minecraft.getInstance().getTextureManager().release(ID);
+            ClientTexture.release(ID);
             texture=null;
         }
         iw=ih=0;loaded="";error="";
     }
     static String problem(String name){return loaded.equals(name)?error:"";}
     static boolean playing(){return video!=null&&iw>0&&error.isEmpty();}
-    private static DynamicTexture create(int width,int height){
-        return new DynamicTexture("Hyperion menu",width,height,false){
+    private static ClientTexture create(int width,int height){
+        return new ClientTexture("Hyperion menu",width,height,false){
             {sampler=RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);}
         };
     }
-    private static void register(DynamicTexture tx,int width,int height){
+    private static void register(ClientTexture tx,int width,int height){
         tx.upload();
-        Minecraft.getInstance().getTextureManager().register(ID,tx);
+        tx.register(ID);
         texture=tx;iw=width;ih=height;
     }
     static void tick(Minecraft mc){
@@ -161,7 +159,7 @@ public final class MenuBackdrop {
         if(iw==0||!error.isEmpty())return false;
         float k=Math.max(w/(float)iw,h/(float)ih);
         int vw=Math.max(1,Math.round(w/k)),vh=Math.max(1,Math.round(h/k));
-        g.blit(RenderPipelines.GUI_TEXTURED,ID,0,0,(iw-vw)*.5f,(ih-vh)*.5f,w,h,vw,vh,iw,ih);
+        g.blit(GuiDraw.TEXTURED,ID,0,0,(iw-vw)*.5f,(ih-vh)*.5f,w,h,vw,vh,iw,ih);
         return true;
     }
     public static boolean menu(GuiGraphicsExtractor g,net.minecraft.client.gui.screens.Screen screen){

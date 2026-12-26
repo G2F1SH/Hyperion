@@ -1,8 +1,8 @@
 {
   "required": false,
-  "package": "dev.hyperion.client.mixin.prime",
+  "package": "dev.hyperion.client.mixin.voxlumen",
   "compatibilityLevel": "JAVA_25",
   "plugin": "dev.hyperion.client.CompatMixinPlugin",
   "client": [],
-  "injectors": { "defaultRequire": 0 }
+  "injectors": { "defaultRequire": 1 }
 }

@@ -20,6 +20,7 @@ node_modules/
 build/
 out/
 compat/
+!/hyperion/src/mc26.4/resources/assets/hyperion/compat/
 *.jar
 *.jar.disabled
 *.class

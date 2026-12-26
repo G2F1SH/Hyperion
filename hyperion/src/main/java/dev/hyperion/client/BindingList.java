@@ -13,7 +13,7 @@ import static dev.hyperion.client.PanelScreen.*;
 import static dev.hyperion.client.Canvas.*;
 
 final class BindingList {
-    static final int ROW=33,HEADER=31,START=89,END=518,KEY_LEFT_EDGE=675,RESET=889;
+    static final int ROW=30,HEADER=31,START=89,END=518,KEY_LEFT_EDGE=675,RESET=889;
     final PanelScreen panel;
     final List<Row> all=new ArrayList<>(),visible=new ArrayList<>();
     private Options options;

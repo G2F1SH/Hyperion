@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "AssistCameraMixin",
+    "AssistOptionsMixin",
     "AssistLightmapMixin",
     "AssistZoomMixin",
     "AssistMouseMixin",

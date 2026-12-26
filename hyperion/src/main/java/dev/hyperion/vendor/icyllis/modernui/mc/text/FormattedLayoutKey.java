@@ -18,6 +18,8 @@
 // Hyperion port, 2026-12-25. Adapted from ModernUI-MC, 4724428a0be6 for the 26.3 text pipeline.
 package dev.hyperion.vendor.icyllis.modernui.mc.text;
 
+import dev.hyperion.client.TextVisits;
+
 import dev.hyperion.vendor.icyllis.modernui.graphics.text.CharSequenceBuilder;
 import dev.hyperion.vendor.icyllis.modernui.util.Pools;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -193,7 +195,7 @@ public class FormattedLayoutKey {
 
         public FormattedLayoutKey update(FormattedText text, Style style) {
             reset();
-            text.visit(mContentBuilder, style);
+            TextVisits.styled(text, mContentBuilder, style);
             return this;
         }
 

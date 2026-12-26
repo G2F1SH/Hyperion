@@ -11,7 +11,7 @@ import static com.mojang.blaze3d.platform.InputConstants.*;
 import static dev.hyperion.client.Canvas.*;
 import static dev.hyperion.client.HudLayout.*;
 
-final class LayoutScreen extends Screen {
+final class LayoutScreen extends ClientScreen {
     final Screen parent;
     final InfoHud hud;
     final HudLayout draft;
@@ -48,11 +48,11 @@ final class LayoutScreen extends Screen {
         k=scale(minecraft);w=width/k;h=height/k;
         dragging=false;guideX=guideY=-1;pressed=-1;
     }
-    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float delta){
+    @Override void drawBackground(GuiGraphicsExtractor g,int mx,int my,float delta){
         if(draft.menu){
-            if(!HomeMenu.background(g,draft,width,height))extractPanorama(g,delta);
+            if(!HomeMenu.background(g,draft,width,height))panorama(g,delta);
         }else{
-            if(minecraft.level==null)extractPanorama(g,delta);
+            if(minecraft.level==null)panorama(g,delta);
             g.fill(0,0,width,height,0x73000000);
         }
     }
@@ -85,7 +85,7 @@ final class LayoutScreen extends Screen {
         for(var box:boxes.reversed())if(box.hit(x,y))return box;
         return null;
     }
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
+    @Override void drawPage(GuiGraphicsExtractor g,int mx,int my){
         ModernText.beginFrame();
         var c=new Canvas(g,font);
         float x=mx/k,y=my/k;

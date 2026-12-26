@@ -13,7 +13,7 @@ import static dev.hyperion.client.Canvas.*;
 import static dev.hyperion.client.Detail.*;
 
 /** Live preview with explicit commit and rollback, shared by typography and tooltips. */
-final class DetailScreen extends Screen {
+final class DetailScreen extends ClientScreen {
     private static final Detail[][] TIPS={{TOOLTIPS,CORNER,SHADOW,STRENGTH,SEPARATOR,CENTER,RARITY},
         {TIP_TOP,TIP_BOTTOM,EDGE_TOP,EDGE_BOTTOM,TIP_WIDTH,SPEED,RTL},
         {PAD_X,PAD_Y,MARGIN,FLOW,PERIOD,STROKE}};
@@ -68,7 +68,7 @@ final class DetailScreen extends Screen {
             default->Integer.toString(t.get());
         };
     }
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float dt){
+    @Override void drawPage(GuiGraphicsExtractor g,int mx,int my){
         var c=new Canvas(g,font);ModernText.beginFrame();
         float x=(mx-ox)/k,y=(my-oy)/k;
         int accent=parent.style.light,fill=parent.style.fill;
@@ -142,7 +142,7 @@ final class DetailScreen extends Screen {
                     float zoom=Math.min(2.2f,256f/(longest+2*(padding(PAD_X.get())+SHADOW.get()+1)));
                     g.pose().translate(845,296).scale(zoom);
                     g.pose().translate(-g.guiWidth()/2f,-g.guiHeight()/2f);
-                    g.tooltip(font,sample,0,0,(ww,hh,a,b,w,h)->new org.joml.Vector2i((ww-w)/2,(hh-h)/2),null,true);
+                    g.tooltip(font,sample,0,0,(ww,hh,a,b,w,h)->new org.joml.Vector2i((ww-w)/2,(hh-h)/2),null,PREVIEW_TITLE);
                 }finally{g.pose().popMatrix();}
             }else{
                 String[] labels={"Hyperion", "Aa  0123  Éé  Яя", "你好  한글  日本語","العربية  עברית","हिन्दी  বাংলা  தமிழ்","\uD83D\uDE03  \u2764\uFE0F  \uD83C\uDF08"};

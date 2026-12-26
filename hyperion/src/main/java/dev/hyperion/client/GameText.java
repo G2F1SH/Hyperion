@@ -7,8 +7,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GlyphSource;
-import net.minecraft.client.gui.font.FontTexture;
-import net.minecraft.client.gui.font.GlyphRenderTypes;
 import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.network.chat.FontDescription;
@@ -33,7 +31,7 @@ public final class GameText implements GlyphSource {
     private static final int MAX_RASTERS=12288;
     private static final Font fallback=new Font(Font.DIALOG,Font.PLAIN,36);
     private static final Letter UNSUPPORTED=new Letter(null,0,0);
-    private static final List<Sheet> pages=new ArrayList<>();
+    private static final List<GlyphPage> pages=new ArrayList<>();
     private static final Set<GpuTextureView> views=Collections.newSetFromMap(new IdentityHashMap<>());
     private static volatile int rasters;
     private static boolean lastActive;
@@ -84,27 +82,13 @@ public final class GameText implements GlyphSource {
     private static boolean refresh;
     static void invalidate(){refresh=true;}
     public static void close(){
-        var manager=Minecraft.getInstance().getTextureManager();
-        for(var page:pages)manager.release(page.id);
+        for(var page:pages)page.release();
         pages.clear();views.clear();TypeAtlas.clear();
         letters.clear();rasters=0;Typesetter.clear();MteBridge.reset();
     }
     public static boolean owns(GpuTextureView view){return views.contains(view)||TypeAtlas.owns(view);}
     public static GpuSampler sampler(GpuTextureView view){
         return RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR,TypeAtlas.owns(view)&&Detail.MIPS.on());
-    }
-    private static final class Sheet extends FontTexture {
-        final Identifier id;
-        Sheet(Identifier id){
-            super(id::toString,GlyphRenderTypes.createForColorTexture(id),true);
-            this.id=id;
-            // Bilinear filtering can sample the gaps left between glyphs by FontTexture.
-            try(var clear=new NativeImage(getTexture().getWidth(0),getTexture().getHeight(0),true)){
-                clear.fillRect(0,0,clear.getWidth(),clear.getHeight(),0x00ffffff);
-                RenderSystem.getDevice().createCommandEncoder().writeToTexture(getTexture(),clear,0,0,0,0);
-            }
-            sampler=RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-        }
     }
     private static BakedGlyph stitch(Letter letter,Mask mask){
         // Search recent pages only. A long chat history must not make new glyphs progressively slower.
@@ -113,9 +97,8 @@ public final class GameText implements GlyphSource {
             if(glyph!=null)return glyph;
         }
         var id=Identifier.fromNamespaceAndPath("hyperion","dynamic/glyph_"+pages.size());
-        var page=new Sheet(id);
-        Minecraft.getInstance().getTextureManager().register(id,page);
-        pages.add(page);views.add(page.getTextureView());
+        var page=new GlyphPage(id);
+        pages.add(page);views.add(page.view);
         return Objects.requireNonNull(page.add(letter,mask));
     }
     private static void fail(Throwable ex){
@@ -203,7 +186,7 @@ public final class GameText implements GlyphSource {
             try(var mask=new NativeImage(width,height,false)){
                 for(int j=0,n=0;j<height;j++)for(int i=0;i<width;i++)
                     mask.setPixelABGR(i,j,0xffffff|(pixels[n++]<<24));
-                RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture,mask,0,0,x,y);
+                ClientTexture.write(texture,mask,x,y);
             }
         }
     }

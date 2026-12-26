@@ -2,13 +2,11 @@ package dev.hyperion.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.*;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.*;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.network.chat.Component;
@@ -46,8 +44,8 @@ public final class MapFrame {
         return true;
     }
     private record Surface(Matrix3x2fc pose,ScreenRectangle scissorArea,ScreenRectangle bounds,float x,float y,
-            int w,int h,float half,float radius,float unit,int tint,boolean glass,TextureSetup textureSetup) implements GuiElementRenderState {
-        @Override public RenderPipeline pipeline(){return RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA;}
+            int w,int h,float half,float radius,float unit,int tint,boolean glass,TextureSetup textureSetup) implements GuiDraw.Premultiplied {
+
         float vx(int i,float pad){
             return (i/(SEGMENTS+1)<2?1:-1)*(half-radius)+DX[i]*(radius+pad);
         }
@@ -65,8 +63,8 @@ public final class MapFrame {
             }
         }
     }
-    private record Outline(Surface map) implements GuiElementRenderState {
-        @Override public RenderPipeline pipeline(){return RenderPipelines.GUI;}
+    private record Outline(Surface map) implements GuiDraw.Solid {
+
         @Override public TextureSetup textureSetup(){return TextureSetup.noTexture();}
         @Override public ScreenRectangle scissorArea(){return map.scissorArea;}
         @Override public ScreenRectangle bounds(){return map.bounds;}

@@ -17,7 +17,6 @@ public final class HomeMenu {
     private static final Map<String,String> LABELS=Map.of("brand","home.brand","version","home.version","rule","home.rule","edit","option.home_edit","mods","nav.mods");
     private static final Map<String,String> LINKS=Map.of("play","menu.singleplayer","multi","menu.multiplayer","realms","menu.online",
         "settings","menu.options","exit","menu.quit","credits","title.credits");
-    private static final String VERSION=FabricLoader.getInstance().getModContainer("hyperion").orElseThrow().getMetadata().getVersion().getFriendlyString();
     private final Map<String,AbstractWidget> actions=new LinkedHashMap<>();
     private final List<AbstractWidget> extras=new ArrayList<>();
     private final Map<String,Float> glow=new HashMap<>();
@@ -41,7 +40,7 @@ public final class HomeMenu {
         page.actions.put("edit",Button.builder(Component.literal(label("edit")),b->
             mc.gui.setScreen(new LayoutScreen(title,HyperionClient.hud,true))).bounds(0,0,20,20).build());
         page.actions.put("mods",Button.builder(Component.literal(label("mods")),b->{
-            var panel=new PanelScreen(title,PrimePtConfig.discover(mc.options),mc,false);
+            var panel=new PanelScreen(title,mc);
             mc.gui.setScreen(panel);panel.select(PanelScreen.MODS);
         }).bounds(0,0,20,20).build());
         widgets.add(page.actions.get("edit"));widgets.add(page.actions.get("mods"));
@@ -65,11 +64,11 @@ public final class HomeMenu {
         }finally{c.restore();ModernText.flush();}
         int x=width-6,y=height-26;
         for(var b:extras){
-            if(!b.visible)continue;
+            if(!ClientScreen.visible(b))continue;
             if(x-b.getWidth()<width*.4f){x=width-6;y-=24;}
             x-=b.getWidth();
             b.setX(x);b.setY(y);
-            b.extractRenderState(g,mx,my,delta);
+            ClientScreen.widget(b,g,mx,my,delta);
             x-=4;
         }
     }
@@ -82,7 +81,7 @@ public final class HomeMenu {
         float span=Math.min(w*.75f,920);
         c.g.pose().pushMatrix();
         c.g.pose().scale(span/512f,h/4f);
-        c.g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+        c.g.blit(GuiDraw.TEXTURED,
             net.minecraft.resources.Identifier.fromNamespaceAndPath("hyperion","textures/fade.png"),
             0,0,0f,0f,512,4,512,4,Math.round(255*shade)<<24|0x0d0c12);
         c.g.pose().popMatrix();
@@ -92,7 +91,7 @@ public final class HomeMenu {
         for(String key:KEYS){
             var action=home==null?null:home.actions.get(key);
             boolean hidden=model.hidden.contains(key);
-            if(action!=null)action.visible=!hidden;
+            if(action!=null)ClientScreen.visible(action,!hidden);
             if(home!=null&&(hidden||action==null&&LINKS.containsKey(key)))continue;
             float x=margin,y=base,bw=288,bh=54;
             switch(key){
@@ -130,13 +129,13 @@ public final class HomeMenu {
     private static void draw(Canvas c,String key,float w,float h,float hot){
         switch(key){
             case "brand"->c.wordmark(0,0,w);
-            case "version"->c.bounded("Java Edition    /    v"+VERSION,3,h/2,17,false,BODY,w-6);
+            case "version"->c.bounded("Java Edition    /    v"+HyperionClient.MOD_VERSION,3,h/2,17,false,BODY,w-6);
             case "rule"->{c.line(2,6,w-2,2,WHITE,.65f);c.icon("circle",5,7,8,WHITE);}
             case "exit","edit"->{
                 c.sliced("hudBg",0,0,w,h,9,key.equals("exit")&&hot>.4f?0xbe4652:0x111111,.32f+.46f*hot);
                 c.icon(key.equals("exit")?"x":"layout",w/2,h/2,26,WHITE);
             }
-            case "credits"->c.text("Minecraft 26.3    /    © Mojang AB",0,h/2,15,false,BODY);
+            case "credits"->c.text("Minecraft "+HyperionClient.GAME_VERSION+"    /    © Mojang AB",0,h/2,15,false,BODY);
             default->{
                 boolean play=key.equals("play");
                 String icon=switch(key){case "play"->"gamepad";case "multi"->"signal";case "settings"->"mapGear";case "realms"->"mapWorld";default->"puzzle";};

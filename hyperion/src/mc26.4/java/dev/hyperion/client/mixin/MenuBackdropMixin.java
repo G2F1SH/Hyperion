@@ -14,16 +14,16 @@ abstract class MenuBackdropMixin {
     @Unique private boolean hyperion$baseMenu;
 
     @Inject(method="extractBackground",at=@At("HEAD"))
-    private void hyperion$begin(GuiGraphicsExtractor g,int mx,int my,float dt,CallbackInfo ci){
+    private void hyperion$begin(CallbackInfo ci){
         hyperion$wallpaper=false;
         hyperion$baseMenu=true;
     }
     @Inject(method="extractBackground",at=@At("RETURN"))
-    private void hyperion$end(GuiGraphicsExtractor g,int mx,int my,float dt,CallbackInfo ci){
+    private void hyperion$end(CallbackInfo ci){
         hyperion$baseMenu=false;
     }
     @Inject(method="extractPanorama",at=@At("HEAD"),cancellable=true)
-    private void hyperion$panorama(GuiGraphicsExtractor g,float dt,CallbackInfo ci){
+    private void hyperion$panorama(GuiGraphicsExtractor g,CallbackInfo ci){
         hyperion$wallpaper=MenuBackdrop.menu(g,(Screen)(Object)this);
         if(hyperion$wallpaper)ci.cancel();
     }

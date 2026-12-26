@@ -106,7 +106,7 @@ public final class WorldMapStyle {
             default->false;
         };
         var c=new Canvas(g,Minecraft.getInstance().font);
-        float hover=hovers.computeIfAbsent(b,k->new Hover()).value(b.active&&b.isHoveredOrFocused());
+        float hover=hovers.computeIfAbsent(b,k->new Hover()).value(b.active&&(b.isHovered()||b.isFocused()));
         float x=b.getX()+b.getWidth()/2f,y=b.getY()+b.getHeight()/2f;
         float sz=Math.min(b.getWidth(),b.getHeight())-2;
         tile(c,x-sz/2,y-sz/2,sz,sz,selected?.36f+.64f*hover:hover);

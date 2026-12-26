@@ -15,7 +15,7 @@ abstract class TooltipMixin {
     @Shadow @Final private GuiRenderState guiRenderState;
     @Inject(method="tooltip",at=@At("HEAD"),cancellable=true)
     private void hyperion$tip(Font font,List<ClientTooltipComponent> lines,int x,int y,ClientTooltipPositioner at,
-                              Identifier style,boolean title,CallbackInfo ci){
+                              Identifier style,int title,CallbackInfo ci){
         if(Tooltips.draw((GuiGraphicsExtractor)(Object)this,guiRenderState,font,lines,x,y,at,title))ci.cancel();
     }
 }

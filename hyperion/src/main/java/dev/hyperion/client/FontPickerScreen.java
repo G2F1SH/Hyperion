@@ -15,7 +15,7 @@ import static dev.hyperion.client.Canvas.*;
 import static dev.hyperion.client.UiLang.tr;
 
 /** Nested preview. Confirm returns a draft to Typography, which owns the disk transaction. */
-final class FontPickerScreen extends Screen {
+final class FontPickerScreen extends ClientScreen {
     private static final String[] FILTERS={"fonts.all","fonts.system","fonts.local","fonts.recent"};
     private static final String[] ICONS={"layers","font","folder","clock"};
     private static final int TOP=101,ROW=58,HEIGHT=406,LEFT=238,RIGHT=665;
@@ -201,7 +201,7 @@ final class FontPickerScreen extends Screen {
         if(icon!=null)c.icon(icon,x+23,y+21,18,color);
         c.centered(label,x+w/2+(icon==null?0:11),y+21,16,true,primary?WHITE:BODY,w-(icon==null?16:48));
     }
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
+    @Override void drawPage(GuiGraphicsExtractor g,int mx,int my){
         long now=System.nanoTime();
         float dt=Math.clamp((now-previousFrame)*1e-9f,0,.1f);previousFrame=now;
         boolean motion=panel.appearance.enabled("motion");

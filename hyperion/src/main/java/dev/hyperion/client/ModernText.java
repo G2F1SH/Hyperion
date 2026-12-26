@@ -20,8 +20,6 @@ import net.minecraft.network.chat.Style;
 import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /** Shaped text runs shared by the UI and HUD. All atlas operations run on the client thread. */
@@ -76,7 +74,7 @@ final class ModernText {
         }
     }
     private record Tile(Page page,int generation,int x,int y,int w,int h,int dx,int dy){}
-    private static class Sheet extends DynamicTexture {
+    private static class Sheet extends ClientTexture {
         Sheet(){
             super("Hyperion text",SIZE,SIZE,true);
             sampler=RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
@@ -110,7 +108,7 @@ final class ModernText {
         }
         Page(int number){
             id=Identifier.fromNamespaceAndPath("hyperion","dynamic/text_"+number);
-            Minecraft.getInstance().getTextureManager().register(id,texture);
+            texture.register(id);
         }
         boolean fits(int w,int h){
             int top=x+w+1>SIZE?y+line+2:y;
@@ -152,8 +150,7 @@ final class ModernText {
     static long equivalentFullBytes(){return fullPageBytes;}
     static void close(){
         reset();
-        var manager=Minecraft.getInstance().getTextureManager();
-        for(var page:pages)manager.release(page.id);
+        for(var page:pages)ClientTexture.release(page.id);
         pages.clear();
         scratch=null;
     }
@@ -349,7 +346,7 @@ final class ModernText {
         pose.pushMatrix();
         try{
             pose.translate(x+t.dx*k,y+size*.375f+t.dy*k).scale(k);
-            g.blit(RenderPipelines.GUI_TEXTURED,t.page.id,0,0,(float)t.x,(float)t.y,t.w,t.h,SIZE,SIZE,tint);
+            g.blit(GuiDraw.TEXTURED,t.page.id,0,0,(float)t.x,(float)t.y,t.w,t.h,SIZE,SIZE,tint);
         }finally{pose.popMatrix();}
         return x+advance;
     }

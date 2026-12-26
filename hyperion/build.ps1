@@ -17,11 +17,13 @@ foreach($code in 'zh_cn','en_us','en_gb','fr_fr','ru_ru'){
     }
 }
 Write-Output "Validated $($expected.Count) translations per locale"
-$versions=Split-Path $Instance
-$lib=Join-Path (Split-Path $versions) 'libraries'
+$game=Get-HyperionGame $Instance
+$lib=Join-Path $game.Root 'libraries'
+$loaderVersion=$game.LoaderVersion
+Write-Output "Building for Minecraft $($game.Version), Fabric Loader $loaderVersion, $(Split-Path -Leaf $game.Api)"
 $out=Join-Path $PSScriptRoot ('build\stage-'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $out -Force | Out-Null
-$cp=@("$versions\26.3\26.3.jar","$lib\net\fabricmc\fabric-loader\0.20.1\fabric-loader-0.20.1.jar")
+$cp=@($game.Jar,"$lib\net\fabricmc\fabric-loader\$loaderVersion\fabric-loader-$loaderVersion.jar")
 # Compile against MixinExtras supplied at runtime by Fabric Loader.
 $loaderZip=[IO.Compression.ZipFile]::OpenRead($cp[1])
 try{
@@ -31,10 +33,7 @@ try{
     [IO.Compression.ZipFileExtensions]::ExtractToFile($extras,$extrasPath,$true)
     $cp+=$extrasPath
 }finally{$loaderZip.Dispose()}
-$meta=Get-Content "$versions\26.3\26.3.json" -Raw | ConvertFrom-Json
-$versionName=Split-Path -Leaf $Instance
-$loader=Get-Content -Raw -LiteralPath "$Instance\$versionName.json" | ConvertFrom-Json
-foreach($entry in $loader.libraries){
+foreach($entry in $game.Loader.libraries){
  if($entry.name -like 'org.ow2.asm:*'){
   $parts=$entry.name.Split(':')
   $cp+=Join-Path $lib ("org\ow2\asm\{0}\{1}\{0}-{1}.jar" -f $parts[1],$parts[2])
@@ -44,11 +43,8 @@ foreach($entry in $loader.libraries){
   $cp+=Join-Path $lib "net\fabricmc\sponge-mixin\$mixin\sponge-mixin-$mixin.jar"
  }
 }
-foreach($l in $meta.libraries){if($l.downloads.artifact.path){$file=Join-Path $lib $l.downloads.artifact.path;if(Test-Path $file){$cp+=$file}}}
-if (!(Test-Path -LiteralPath "$Instance/mods/fabric-api-0.166.2+26.3.jar" -PathType Leaf)) {
-    throw 'Install fabric-api-0.166.2+26.3.jar in the instance mods folder before building.'
-}
-$zip=[IO.Compression.ZipFile]::OpenRead("$Instance\mods\fabric-api-0.166.2+26.3.jar")
+foreach($l in $game.Meta.libraries){if($l.downloads.artifact.path){$file=Join-Path $lib $l.downloads.artifact.path;if(Test-Path $file){$cp+=$file}}}
+$zip=[IO.Compression.ZipFile]::OpenRead($game.Api)
 try{foreach($e in $zip.Entries){
  if($e.Name -match '^fabric-(api-base|key-mapping-api-v1|lifecycle-events-v1|screen-api-v1|rendering-v1)-.*\.jar$'){
   $d=Join-Path "$PSScriptRoot\build" $e.Name
@@ -56,12 +52,20 @@ try{foreach($e in $zip.Entries){
   $cp+=$d
  }
 }}finally{$zip.Dispose()}
-$src=(Get-ChildItem "$PSScriptRoot\src\main\java" -Recurse -Filter '*.java').FullName
+$target=if($game.Version -eq '26.3'){'26.3'}else{'26.4'}
+$src=(Get-ChildItem -LiteralPath "$PSScriptRoot/src/main/java","$PSScriptRoot/src/mc$target/java" -Recurse -Filter '*.java').FullName
 & "$Jdk\bin\javac.exe" '-J-Duser.language=en' -proc:none --release 25 -encoding UTF-8 -cp ($cp -join ';') -d $out @src
 if($LASTEXITCODE){throw "Compile failed"}
 Copy-Item "$PSScriptRoot\src\main\resources\*" -Destination $out -Recurse -Force
-$version=(Get-Content -Raw -LiteralPath "$out\fabric.mod.json" | ConvertFrom-Json).version
-$jarPath="$PSScriptRoot\build\hyperion-$version.jar"
+$mod=Get-Content -Raw -LiteralPath "$out/fabric.mod.json" | ConvertFrom-Json
+if($target -eq '26.3'){
+    $mod.depends.minecraft='26.3'
+}else{
+    Copy-Item "$PSScriptRoot/src/mc$target/resources/*" -Destination $out -Recurse -Force
+    $mod.mixins+='hyperion.voxlumen.mixins.json'
+}
+$mod | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8NoBOM -LiteralPath "$out/fabric.mod.json"
+$jarPath="$PSScriptRoot\build\hyperion-$($mod.version)+mc$target.jar"
 & "$Jdk\bin\jar.exe" --create --file $jarPath -C $out .
 if($LASTEXITCODE){throw "Packaging failed"}
 Write-Output $jarPath

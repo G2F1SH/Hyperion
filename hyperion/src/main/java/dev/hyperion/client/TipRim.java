@@ -1,19 +1,16 @@
 package dev.hyperion.client;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.joml.Matrix3x2f;
 
 /** One cached, antialiased mesh. Only the two phase coefficients change as the light moves. */
 record TipRim(Matrix3x2f pose,ScreenRectangle bounds,Point[] path,int light,int dark,
-              float phaseX,float phaseY,boolean moving,int opacity) implements GuiElementRenderState {
+              float phaseX,float phaseY,boolean moving,int opacity) implements GuiDraw.Solid {
     private record Size(int w,int h,int radius,float thickness,float feather){}
     private record Vertex(float x,float y){}
     private record Point(Vertex outer,Vertex a,Vertex b,Vertex inner,float cos,float sin,float vertical){}
@@ -75,7 +72,7 @@ record TipRim(Matrix3x2f pose,ScreenRectangle bounds,Point[] path,int light,int 
         float arc=radius==0?0:Math.min(radius,distance),square=distance-arc;
         return new Vertex(x-nx*arc-mx*square,y-ny*arc-my*square);
     }
-    @Override public RenderPipeline pipeline(){return RenderPipelines.GUI;}
+
     @Override public TextureSetup textureSetup(){return TextureSetup.noTexture();}
     @Override public ScreenRectangle scissorArea(){return bounds;}
     private int color(Point p){

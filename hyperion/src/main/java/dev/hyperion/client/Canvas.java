@@ -5,7 +5,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -32,7 +31,7 @@ final class Canvas {
         pose.pushMatrix();
         try{
             pose.translate(x,y).scale(width/1050f);
-            g.blit(RenderPipelines.GUI_TEXTURED,WORDMARK,0,0,0f,0f,1050,216,1050,216,argb(WHITE,1));
+            g.blit(GuiDraw.TEXTURED,WORDMARK,0,0,0f,0f,1050,216,1050,216,argb(WHITE,1));
         }finally{pose.popMatrix();}
     }
     static final List<Identifier> pages=new ArrayList<>();
@@ -70,7 +69,7 @@ final class Canvas {
         return (rgb&0xffffff)|(Math.round(255*clamp(opacity*alpha))<<24);
     }
     void panel(Identifier texture,float opacity){
-        if(opacity*alpha>.001f)g.blit(RenderPipelines.GUI_TEXTURED,texture,0,0,0f,0f,
+        if(opacity*alpha>.001f)g.blit(GuiDraw.TEXTURED,texture,0,0,0f,0f,
             1000,596,2000,1192,2000,1192,argb(WHITE,opacity));
     }
     void draw(String name,float x,float y,float w,float h){
@@ -89,7 +88,7 @@ final class Canvas {
         mat.pushMatrix();
         mat.translate(x,y);
         mat.scale(w/sw,h/sh);
-        g.blit(RenderPipelines.GUI_TEXTURED,r.id,0,0,(float)(r.u+u),(float)(r.v+v),sw,sh,ATLAS,r.pageHeight,tint);
+        g.blit(GuiDraw.TEXTURED,r.id,0,0,(float)(r.u+u),(float)(r.v+v),sw,sh,ATLAS,r.pageHeight,tint);
         mat.popMatrix();
     }
     /** Keep 2x atlas corners round and outline thickness constant as the box resizes. */

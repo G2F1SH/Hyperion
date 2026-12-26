@@ -3,14 +3,12 @@ package dev.hyperion.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import static dev.hyperion.client.Canvas.*;
 
 final class MusicIsland {
     private static final Identifier COVER=Identifier.fromNamespaceAndPath("hyperion","dynamic/album");
-    private static final class Album extends DynamicTexture {
+    private static final class Album extends ClientTexture {
         Album(){
             super("Hyperion album",96,96,true);
             sampler=RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
@@ -33,7 +31,7 @@ final class MusicIsland {
         if(!active){current=null;open=0;clear();}
     }
     private void releaseArt(Minecraft mc){
-        if(texture!=null){mc.getTextureManager().release(COVER);texture=null;}
+        if(texture!=null){ClientTexture.release(COVER);texture=null;}
         uploaded=null;
     }
     private void clear(){headline=previous=subtitle=lastSong="";progress=0;}
@@ -41,7 +39,7 @@ final class MusicIsland {
         if(uploaded==pixels&&texture!=null&&!texture.getPixels().isClosed())return;
         if(texture==null||texture.getPixels().isClosed()){
             texture=new Album();
-            Minecraft.getInstance().getTextureManager().register(COVER,texture);
+            texture.register(COVER);
         }
         var target=texture.getPixels();
         for(int y=0;y<96;y++)for(int x=0;x<96;x++)target.setPixel(x,y,pixels[y*96+x]);
@@ -105,7 +103,7 @@ final class MusicIsland {
             }else{
                 c.translate(11,10);
                 c.g.pose().scale(.5f);
-                c.g.blit(RenderPipelines.GUI_TEXTURED,COVER,0,0,0f,0f,96,96,96,96,0xffffff|(Math.round(255*c.alpha)<<24));
+                c.g.blit(GuiDraw.TEXTURED,COVER,0,0,0f,0f,96,96,96,96,0xffffff|(Math.round(255*c.alpha)<<24));
                 c.restore();
             }
             c.draw("albumRim",11,10,48,48,WHITE,.21f);

@@ -4,9 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import static dev.hyperion.client.Detail.*;
 import java.util.*;
@@ -14,7 +12,7 @@ import java.util.*;
 /** Supersampled rounded rectangle with a continuous border and a soft distance falloff. */
 final class TipSkin {
     private record Shape(int w,int h,int corner,int shade,int opacity,int top,int bottom,int start,int end,int stroke,int scale){}
-    private static final class Texture extends DynamicTexture {
+    private static final class Texture extends ClientTexture {
         Texture(int w,int h){
             super("Hyperion tooltip",w,h,true);
             sampler=RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
@@ -40,8 +38,7 @@ final class TipSkin {
         Identifier id=cache.get(key);
         int w=(width+pad*2)*scale,h=(height+pad*2)*scale;
         if(id==null){
-            var manager=Minecraft.getInstance().getTextureManager();
-            if(cache.size()>=8)manager.release(cache.pollFirstEntry().getValue());
+            if(cache.size()>=8)ClientTexture.release(cache.pollFirstEntry().getValue());
             id=Identifier.fromNamespaceAndPath("hyperion","dynamic/tooltip_"+(++sequence));
             var sheet=new Texture(w,h);
             var dst=sheet.getPixels().getPixelBytes().order(java.nio.ByteOrder.nativeOrder()).asIntBuffer();
@@ -66,13 +63,13 @@ final class TipSkin {
                 if(w>2*margin)Arrays.fill(scanline,margin,w-margin,scanline[margin-1]);
                 dst.put(scanline);
             }
-            sheet.upload();manager.register(id,sheet);
+            sheet.upload();sheet.register(id);
             cache.put(key,id);
         }
         g.pose().pushMatrix();
         try{
             g.pose().translate(x-pad,y-pad).scale(1f/scale);
-            g.blit(RenderPipelines.GUI_TEXTURED,id,0,0,0f,0f,w,h,w,h,-1);
+            g.blit(GuiDraw.TEXTURED,id,0,0,0f,0f,w,h,w,h,-1);
         }finally{g.pose().popMatrix();}
         if(outline!=null)state.addGuiElement(outline);
     }

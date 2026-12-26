@@ -18,7 +18,7 @@ import java.nio.file.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Maps a ModernUI Core font to the same face and glyph indices in the 26.3 atlas. */
+/** Maps a ModernUI Core font to the same face and glyph indices in the Minecraft atlas. */
 final class EngineFace extends OutlineFont {
     private static final String BOOK="/assets/hyperion/ui/book.ttf";
     private static final String HEAVY="/assets/hyperion/ui/semibold.ttf";

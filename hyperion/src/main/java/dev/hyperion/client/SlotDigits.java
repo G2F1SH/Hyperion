@@ -9,8 +9,6 @@ import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferByte;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /** At 2x GUI scale a digit often has only three pixels of ink. Rasterize at that exact size. */
@@ -54,11 +52,11 @@ final class SlotDigits {
                 }
             }
         }finally{paint.dispose();}
-        var texture=new DynamicTexture("Hyperion durability",SIDE,SIDE,true);
+        var texture=new ClientTexture("Hyperion durability",SIDE,SIDE,true);
         var pixels=((DataBufferByte)mask.getRaster().getDataBuffer()).getData();
         for(int i=0;i<pixels.length;i++)texture.getPixels().setPixelABGR(i%SIDE,i/SIDE,0xffffff|(pixels[i]<<24));
         texture.upload();
-        Minecraft.getInstance().getTextureManager().register(ID,texture);
+        texture.register(ID);
         ready=true;
     }
     static boolean draw(GuiGraphicsExtractor g,String text,int x,int y,int ink,boolean shadow){
@@ -87,7 +85,7 @@ final class SlotDigits {
                 for(int i=0;i<text.length();i++){
                     char ch=text.charAt(i);
                     int size=advance(step,ch);
-                    g.blit(RenderPipelines.GUI_TEXTURED,ID,left,yy,SET.indexOf(ch)*16f,(step-4)*22f,size,height,SIDE,SIDE,pass==1?0xd9000000:ink);
+                    g.blit(GuiDraw.TEXTURED,ID,left,yy,SET.indexOf(ch)*16f,(step-4)*22f,size,height,SIDE,SIDE,pass==1?0xd9000000:ink);
                     left+=size;
                 }
             }

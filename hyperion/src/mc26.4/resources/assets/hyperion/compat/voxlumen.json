@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "menus": [
+    {
+      "id": "graphics",
+      "label": "hyperion.vox.graphics",
+      "groups": [
+        {
+          "id": "mode",
+          "label": "hyperion.vox.mode",
+          "options": [
+            {"id": "reconstruction", "type": "choice", "label": "hyperion.vox.mode", "preview": true}
+          ]
+        },
+        {
+          "id": "path",
+          "label": "hyperion.vox.path",
+          "options": [
+            {"id": "denoise", "type": "choice", "label": "hyperion.vox.filter", "preview": true},
+            {"id": "samples", "type": "choice", "label": "hyperion.vox.samples", "preview": true},
+            {"id": "bounces", "type": "slider", "label": "hyperion.vox.depth", "preview": true},
+            {"id": "radius", "type": "slider", "label": "hyperion.vox.range", "preview": true}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light",
+      "label": "hyperion.vox.light",
+      "groups": [
+        {
+          "id": "materials",
+          "label": "hyperion.vox.materials",
+          "options": [
+            {"id": "stainedGlassTexture", "type": "toggle", "label": "hyperion.vox.stainedGlassTexture", "preview": true, "hint": "voxlumen.hint.glass"},
+            {"id": "handLighting", "type": "toggle", "label": "hyperion.vox.handLighting", "preview": true, "hint": "voxlumen.hint.hand"}
+          ]
+        },
+        {
+          "id": "sun",
+          "label": "hyperion.vox.sun",
+          "options": [
+            {"id": "shadowBlur", "type": "choice", "label": "hyperion.vox.shadowBlur", "preview": true, "hint": "voxlumen.hint.shadows"},
+            {"id": "celestialTilt", "type": "slider", "label": "hyperion.vox.celestialTilt", "preview": true, "hint": "voxlumen.hint.tilt", "unit": "°"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nature",
+      "label": "hyperion.vox.nature",
+      "groups": [
+        {
+          "id": "waves",
+          "label": "hyperion.vox.waves",
+          "options": [
+            {"id": "water.enabled", "type": "toggle", "label": "hyperion.vox.water.enabled", "property": "waterWaves", "preview": true},
+            {"id": "water.strength", "type": "slider", "label": "hyperion.vox.water.strength", "property": "waveStrength", "preview": true, "unit": "%"},
+            {"id": "water.scale", "type": "slider", "label": "hyperion.vox.water.scale", "property": "waveScale", "preview": true, "unit": "%"},
+            {"id": "water.speed", "type": "slider", "label": "hyperion.vox.water.speed", "property": "waveSpeed", "preview": true, "unit": "%"},
+            {"id": "water.detail", "type": "choice", "label": "hyperion.vox.water.detail", "property": "waveDetail", "preview": true}
+          ]
+        },
+        {
+          "id": "clouds",
+          "label": "hyperion.vox.clouds",
+          "options": [
+            {"id": "clouds.enabled", "type": "toggle", "label": "hyperion.vox.clouds.enabled", "property": "volumetricClouds", "preview": true},
+            {"id": "clouds.quality", "type": "choice", "label": "hyperion.vox.clouds.quality", "property": "cloudQuality", "preview": true},
+            {"id": "clouds.coverage", "type": "slider", "label": "hyperion.vox.clouds.coverage", "property": "cloudCoverage", "preview": true, "unit": "%"},
+            {"id": "clouds.density", "type": "slider", "label": "hyperion.vox.clouds.density", "property": "cloudDensity", "preview": true, "unit": "%"},
+            {"id": "clouds.noiseDensity", "type": "slider", "label": "hyperion.vox.clouds.noiseDensity", "property": "cloudNoiseDensity", "preview": true, "unit": "%"},
+            {"id": "clouds.height", "type": "slider", "label": "hyperion.vox.clouds.height", "property": "cloudHeight", "preview": true},
+            {"id": "clouds.thickness", "type": "slider", "label": "hyperion.vox.clouds.thickness", "property": "cloudThickness", "preview": true},
+            {"id": "clouds.speed", "type": "slider", "label": "hyperion.vox.clouds.speed", "property": "cloudSpeed", "preview": true, "unit": "%"},
+            {"id": "clouds.detail", "type": "slider", "label": "hyperion.vox.clouds.detail", "property": "cloudDetail", "preview": true},
+            {"id": "clouds.shadows", "type": "slider", "label": "hyperion.vox.clouds.shadows", "property": "cloudShadows", "preview": true, "unit": "%"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "label": "hyperion.vox.budget",
+      "groups": [
+        {
+          "id": "resources",
+          "label": "hyperion.vox.resources",
+          "options": [
+            {"id": "sectionsPerFrame", "type": "slider", "label": "hyperion.vox.sectionsPerFrame", "hint": "hyperion.vox.sectionsHint"},
+            {"id": "memoryMiB", "type": "slider", "label": "hyperion.vox.memoryMiB", "titleOnly": true, "step": 64, "property": "terrainMiB", "unit": " MiB", "hint": "hyperion.vox.memoryHint"},
+            {"id": "dynamicQuads", "type": "slider", "label": "hyperion.vox.dynamicQuads", "titleOnly": true, "step": 1024, "hint": "hyperion.vox.quadsHint"}
+          ]
+        },
+        {
+          "id": "debug",
+          "label": "hyperion.vox.debug",
+          "options": [
+            {"id": "diagnostics", "type": "toggle", "label": "hyperion.vox.diagnostics", "hint": "hyperion.vox.diagnosticsHint"}
+          ]
+        }
+      ]
+    }
+  ]
+}

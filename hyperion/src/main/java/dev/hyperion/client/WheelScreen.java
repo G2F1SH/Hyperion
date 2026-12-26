@@ -9,7 +9,7 @@ import java.util.List;
 import static com.mojang.blaze3d.platform.InputConstants.*;
 import static dev.hyperion.client.Canvas.*;
 
-final class WheelScreen extends Screen {
+final class WheelScreen extends ClientScreen {
     final PanelScreen panel;
     final List<PanelScreen.Item> items;
     final int pages;
@@ -21,7 +21,7 @@ final class WheelScreen extends Screen {
     float scale;
     WheelScreen(Minecraft mc){
         super(Component.literal(UiLang.tr("bind.wheel")));
-        panel=new PanelScreen(null,PrimePtConfig.discover(mc.options),mc,false);
+        panel=new PanelScreen(null,mc);
         items=panel.favoriteItems();
         pages=Math.max(1,(items.size()+7)/8);
     }
@@ -29,7 +29,7 @@ final class WheelScreen extends Screen {
         scale=Math.min(Math.min(width,height)/512f,HudLayout.scale(minecraft)*1.2f);
     }
     @Override public boolean isPauseScreen(){return false;}
-    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float delta){
+    @Override void drawBackground(GuiGraphicsExtractor g,int mx,int my,float delta){
         g.fill(0,0,width,height,0x5a000000);
     }
     private int count(){return Math.min(8,items.size()-page*8);}
@@ -39,7 +39,7 @@ final class WheelScreen extends Screen {
         double angle=Math.atan2(x,-y);
         return Math.floorMod((int)Math.round(angle*count()/(2*Math.PI)),count());
     }
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
+    @Override void drawPage(GuiGraphicsExtractor g,int mx,int my){
         ModernText.beginFrame();
         long now=System.nanoTime();
         boolean motion=panel.appearance.enabled("motion");
@@ -76,8 +76,6 @@ final class WheelScreen extends Screen {
                 case "gear_warn"->UiLang.tr("wheel.gear");
                 case "effect_warn"->UiLang.tr("wheel.effects");
                 case "modern_text"->UiLang.tr("wheel.text");
-                case "saturation_adjustment"->UiLang.tr("wheel.saturation");
-                case "dlss_rr"->UiLang.tr("wheel.dlss");
                 default->t.name();
             };
             c.centered(name,0,9,14,true,BODY,82);

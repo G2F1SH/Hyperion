@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 
-/** Local client preferences, independent of the renderer's PtSettings. */
+/** Local client preferences. */
 final class Appearance {
     enum Hue {
         BLUE("color.blue",0x527dff,0x426bf6),
@@ -78,13 +78,10 @@ final class Appearance {
     }
     Appearance(Path file){
         this.file=file;
-        boolean legacy=Files.notExists(file);
-        Path source=legacy?file.resolveSibling("primept-panel.properties"):file;
-        if(Files.notExists(source))return;
-        try(var reader=Files.newBufferedReader(source,StandardCharsets.UTF_8)){
+        if(Files.notExists(file))return;
+        try(var reader=Files.newBufferedReader(file,StandardCharsets.UTF_8)){
             properties.load(reader);
             defaults.forEach((key,base)->{
-                if(legacy&&!visualDefaults.containsKey(key))return;
                 var raw=properties.getProperty(key);
                 if(raw==null)return;
                 try{

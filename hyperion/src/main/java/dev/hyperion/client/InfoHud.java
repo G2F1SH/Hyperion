@@ -4,7 +4,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -37,21 +36,17 @@ final class InfoHud {
     void register(){
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(mc->{
             music.source.close();
-            ModernText.close();GameText.close();NativeType.close();
+            ModernText.close();GameText.close();NativeType.close();ClientTexture.shutdown();
         });
-        HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS,vanilla->(g,dt)->{
+        HudHooks.filter(VanillaHudElements.MOB_EFFECTS,()->{
             Minecraft mc=Minecraft.getInstance();
-            if(settings.enabled("effects")&&!(mc.gui.screen() instanceof LayoutScreen)
-                    &&(!settings.enabled("detailed")||debug(mc)))vanilla.extractRenderState(g,dt);
+            return settings.enabled("effects")&&!(mc.gui.screen() instanceof LayoutScreen)
+                &&(!settings.enabled("detailed")||debug(mc));
         });
         for(var id:List.of(VanillaHudElements.SCOREBOARD,VanillaHudElements.CHAT,VanillaHudElements.PLAYER_LIST,
-                VanillaHudElements.BOSS_BAR,VanillaHudElements.OVERLAY_MESSAGE,VanillaHudElements.TITLE_AND_SUBTITLE)){
-            HudElementRegistry.replaceElement(id,vanilla->(g,dt)->{
-                if(!settings.enabled("privacy"))vanilla.extractRenderState(g,dt);
-            });
-        }
-        HudElementRegistry.attachElementAfter(VanillaHudElements.MOB_EFFECTS,
-            Identifier.fromNamespaceAndPath("hyperion","information"),(g,dt)->render(Minecraft.getInstance(),g));
+                VanillaHudElements.BOSS_BAR,VanillaHudElements.OVERLAY_MESSAGE,VanillaHudElements.TITLE_AND_SUBTITLE))
+            HudHooks.filter(id,()->!settings.enabled("privacy"));
+        HudHooks.attach(g->render(Minecraft.getInstance(),g));
     }
     void tick(Minecraft mc){
         GameText.tick(mc);XaeroHud.tick(mc);music.tick(mc);
@@ -332,7 +327,7 @@ final class InfoHud {
         }else HudPlate.draw(c,x,y,width,30,opacity);
         if(row.sprite!=null){
             c.translate(x+7,y+5);
-            c.g.blitSprite(RenderPipelines.GUI_TEXTURED,row.sprite,0,0,20,20);
+            c.g.blitSprite(GuiDraw.TEXTURED,row.sprite,0,0,20,20);
             c.restore();
         }else{
             if(opacity<.5f)c.icon(row.icon,x+17,y+16.5f,18,0x141414,.90f);
@@ -347,7 +342,8 @@ final class InfoHud {
     }
     private void render(Minecraft mc,GuiGraphicsExtractor g){
         if(mc.player==null||mc.level==null||mc.gui.hud.isHidden()||debug(mc)
-                ||mc.gui.screen() instanceof LayoutScreen||XaeroHud.coversHud(mc.gui.screen()))return;
+                ||mc.gui.screen() instanceof LayoutScreen||mc.gui.screen() instanceof ClientScreen page&&page.hidesInfoHud()
+                ||XaeroHud.coversHud(mc.gui.screen()))return;
         float k=scale(mc),w=g.guiWidth()/k,h=g.guiHeight()/k;
         var c=new Canvas(g,mc.font);
         ModernText.beginFrame();

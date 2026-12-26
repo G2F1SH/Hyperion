@@ -60,7 +60,7 @@ public final class Tooltips {
             }
         }
     }
-    public static boolean draw(GuiGraphicsExtractor g,GuiRenderState state,Font font,List<ClientTooltipComponent> list,int x,int y,ClientTooltipPositioner at,boolean title){
+    public static boolean draw(GuiGraphicsExtractor g,GuiRenderState state,Font font,List<ClientTooltipComponent> list,int x,int y,ClientTooltipPositioner at,int titleLines){
         if(!TOOLTIPS.on()||rendering||list.isEmpty()||g.guiWidth()<40||g.guiHeight()<40)return false;
         rendering=true;
         try{
@@ -72,7 +72,7 @@ public final class Tooltips {
             var rows=new ArrayList<Row>();
             for(int i=0;i<list.size();i++){
                 var p=list.get(i);
-                boolean heading=title&&i==0;
+                boolean heading=i<titleLines;
                 int w=p.getWidth(font),h=p.getHeight(font);
                 if(p instanceof TipTextAccess access){
                     Text text=new Text(access.hyperion$line());

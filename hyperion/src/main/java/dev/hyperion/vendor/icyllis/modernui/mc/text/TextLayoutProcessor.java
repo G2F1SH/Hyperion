@@ -18,6 +18,8 @@
 // Hyperion port, 2026-12-25. Adapted from ModernUI-MC, 4724428a0be6 for the 26.3 text pipeline.
 package dev.hyperion.vendor.icyllis.modernui.mc.text;
 
+import dev.hyperion.client.TextVisits;
+
 import com.ibm.icu.text.Bidi;
 import com.ibm.icu.text.BidiRun;
 import com.ibm.icu.text.BreakIterator;
@@ -164,7 +166,7 @@ public class TextLayoutProcessor {
 
     public TextLayout createTextLayout(FormattedText text, Style style, int resLevel, int computeFlags) {
         try {
-            text.visit(mContentBuilder, style);
+            TextVisits.styled(text, mContentBuilder, style);
             return createNewLayout(resLevel, computeFlags);
         } finally { reset(); }
     }

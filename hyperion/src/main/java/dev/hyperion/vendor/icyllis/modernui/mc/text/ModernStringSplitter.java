@@ -18,6 +18,8 @@
 // Hyperion port, 2026-12-25. Adapted from ModernUI-MC, 4724428a0be6 for the 26.3 text pipeline.
 package dev.hyperion.vendor.icyllis.modernui.mc.text;
 
+import dev.hyperion.client.TextVisits;
+
 import dev.hyperion.vendor.icyllis.modernui.graphics.text.LineBreaker;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -176,7 +178,7 @@ public final class ModernStringSplitter {
 
         final int breakIndex = breakText(layout, true, width);
 
-        return text.visit(new FormattedText.StyledContentConsumer<Style>() {
+        return TextVisits.styled(text, new FormattedText.StyledContentConsumer<Style>() {
             private int mStripIndex;
 
             @Override
@@ -243,7 +245,7 @@ public final class ModernStringSplitter {
 
         final int breakIndex = breakText(layout, true, width);
 
-        return text.visit(new FormattedText.StyledContentConsumer<FormattedText>() {
+        return TextVisits.styled(text, new FormattedText.StyledContentConsumer<FormattedText>() {
             private final ComponentCollector mCollector = new ComponentCollector();
             private int mSegmentIndex;
 
@@ -467,7 +469,7 @@ public final class ModernStringSplitter {
             }
         }
         var visitor = new LineBreakVisitor();
-        text.visit(visitor, base);
+        TextVisits.styled(text, visitor, base);
         var remainder = visitor.mBreakPointOffset == Integer.MAX_VALUE
                 ? visitor.mCollector.getResult()
                 : visitor.mCollector.getResultOrEmpty();
@@ -614,16 +616,5 @@ public final class ModernStringSplitter {
         }
     }
 
-    public record LineComponent(String text, Style style) implements FormattedText {
-
-        @Override
-        public <T> Optional<T> visit(FormattedText.ContentConsumer<T> consumer) {
-            return consumer.accept(text);
-        }
-
-        @Override
-        public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> consumer, Style base) {
-            return consumer.accept(style.applyTo(base), this.text);
-        }
-    }
+    public record LineComponent(String text, Style style) implements TextVisits {}
 }
