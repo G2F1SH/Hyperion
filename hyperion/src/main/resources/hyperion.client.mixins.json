@@ -3,6 +3,8 @@
   "package": "dev.hyperion.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "AssistCameraMixin",
+    "AssistLightmapMixin",
     "PrivacyDebugMixin",
     "GameFontMixin",
     "TextShadowMixin",

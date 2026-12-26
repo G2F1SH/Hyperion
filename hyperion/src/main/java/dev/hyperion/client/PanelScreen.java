@@ -18,11 +18,11 @@ public final class PanelScreen extends Screen {
     private static final String VERSION=net.fabricmc.loader.api.FabricLoader.getInstance()
         .getModContainer("hyperion").map(mod->"v"+mod.getMetadata().getVersion().getFriendlyString()).orElse("");
     static final int HOME=0, APPEARANCE=Appearance.TAB, MODS=7, HUD=HudSettings.TAB, KEYS=9, PRIME=10, GAME=11;
-    static final int SAVED=12, SURVIVAL=Tools.SURVIVAL, MUSIC=Tools.MUSIC;
-    static final String[] tabs={"nav.back","nav.paths","nav.performance","nav.light","nav.color","nav.offline","nav.look","nav.mods","nav.hud","nav.keys","nav.general","nav.game","nav.saved","nav.survival","nav.music"};
+    static final int SAVED=12, SURVIVAL=Tools.SURVIVAL, MUSIC=Tools.MUSIC, ASSIST=Tools.ASSIST;
+    static final String[] tabs={"nav.back","nav.paths","nav.performance","nav.light","nav.color","nav.offline","nav.look","nav.mods","nav.hud","nav.keys","nav.general","nav.game","nav.saved","nav.survival","nav.music","nav.assist"};
     static String tabTitle(int id){return UiLang.tr(tabs[id]);}
-    static final String[] navIcons={"back","rays","fast","sun","palette","camera","paint","puzzle","view","keyboard","sliders","gamepad","star","shield","music"};
-    static final int[] rootNav={SAVED,HUD,SURVIVAL,MUSIC,APPEARANCE,KEYS,MODS,GAME}, primeNav={HOME,PRIME,1,2,3,4,5};
+    static final String[] navIcons={"back","rays","fast","sun","palette","camera","paint","puzzle","view","keyboard","sliders","gamepad","star","shield","music","access"};
+    static final int[] rootNav={SAVED,HUD,SURVIVAL,ASSIST,MUSIC,APPEARANCE,KEYS,MODS,GAME}, primeNav={HOME,PRIME,1,2,3,4,5};
     private record Section(String name,List<String> keys){
         Section(String label,String... ids){this(label,List.of(ids));}
     }
@@ -175,6 +175,7 @@ public final class PanelScreen extends Screen {
     private int preview(String key){
         return sliding!=null&&sliding.key.equals(key)?draft:appearance.percent(key);
     }
+    boolean adjustingGamma(){return sliding!=null&&sliding.key.equals("gamma_percent");}
     String actionLabel(Item t){
         return read(t) instanceof Boolean b?value(t,!b):UiLang.tr("value.edit");
     }
@@ -190,7 +191,7 @@ public final class PanelScreen extends Screen {
             case "latitude","solar_longitude" -> n+"°";
             case "exposure_ev" -> String.format(Locale.ROOT,"%.2f EV",n/20.0);
             case "vcm_paths" -> String.format(Locale.ROOT,"%,d",1<<n);
-            case "hue_recovery","saturation_adjustment","transparency","dimming","hud_opacity","hud_scale","gear_limit" -> n+"%";
+            case "hue_recovery","saturation_adjustment","transparency","dimming","hud_opacity","hud_scale","gear_limit","gamma_percent" -> n+"%";
             case "effect_limit" -> UiLang.format("value.seconds",n);
             case "lyric_shift" -> (n>0?"+":"")+(n*100)+" ms";
             case "detailed" -> (boolean)v?UiLang.tr("value.detailed"):UiLang.tr("value.icons");
@@ -201,7 +202,7 @@ public final class PanelScreen extends Screen {
         };
     }
 
-    static final int W=1000,H=596, NAV_Y=99,NAV_STEP=51, GRID_X=245,GRID_Y=95,STEP_X=370,STEP_Y=143;
+    static final int W=1000,H=596, NAV_Y=93,NAV_STEP=48,NAV_HEIGHT=42, GRID_X=245,GRID_Y=95,STEP_X=370,STEP_Y=143;
     static final int CW=355,CH=126, CLIP_TOP=85,CLIP_BOTTOM=522;
     private static final int TRACK_Y=GRID_Y,TRACK_HEIGHT=STEP_Y*2+CH;
     static final int SWATCH_X=42,SWATCH_STEP=54,SWATCH_Y=88;
@@ -227,7 +228,7 @@ public final class PanelScreen extends Screen {
     long subStart;
     boolean confirm,closing,dragScroll,dragText,slashShortcut;
     boolean peekMouse,peekKey;
-    float peekT,eyeT;
+    float peekT,eyeT,gammaFocus;
     private boolean peeking(){return peekMouse||peekKey;}
     long opened,closingAt,lastFrame,stillSince,noticeAt,focusAt;
     String notice="";
@@ -295,7 +296,7 @@ public final class PanelScreen extends Screen {
         search.setResponder(this::onQuery);
         if(tab==KEYS)bindings.reload(minecraft.options);
         else if(cards.isEmpty()&&query.isBlank())refresh();
-        sliding=null;dragScroll=dragText=peekMouse=peekKey=false;
+        sliding=null;gammaFocus=0;dragScroll=dragText=peekMouse=peekKey=false;
         if(opened==0)navFrom=navPos=navIndex();
         measure(1,0);
         // Initial texture upload must precede the opening clock on the first visit.
@@ -398,6 +399,7 @@ public final class PanelScreen extends Screen {
                 case APPEARANCE->Appearance.keywords(t.key)+" "+DetailScreen.terms(t.key);
                 case MODS->Catalog.aliases(t.key);
                 case MUSIC->"音乐 歌曲 "+Tools.keywords(t.key);
+                case ASSIST->"游戏辅助 "+Tools.keywords(t.key);
                 case 1,2,3,4,5->"prime pt primept 光追";
                 default->"";
             };
@@ -476,9 +478,11 @@ public final class PanelScreen extends Screen {
         long now=System.nanoTime();
         float elapsed=Math.clamp((now-lastFrame)*1e-9f,0f,.1f);
         peekT=animations()?clamp(peekT+(peeking()?9:-6)*elapsed):(peeking()?1:0);
-        if(appearance.enabled("blur")&&peekT<.45f)extractBlurredBackground(g);
+        boolean previewGamma=adjustingGamma()&&minecraft.level!=null;
+        gammaFocus=animations()?clamp(gammaFocus+(previewGamma?8:-7)*elapsed):(previewGamma?1:0);
+        if(appearance.enabled("blur")&&peekT<.45f&&gammaFocus<.45f)extractBlurredBackground(g);
         float a=animations()?(closing?1-smooth(ms(now,closingAt)/155):out(ms(now,opened)/240)):1;
-        a*=1-smooth(peekT);
+        a*=(1-smooth(peekT))*(1-smooth(gammaFocus));
         int dim=preview("dimming");
         if(dim>0)g.fill(0,0,width,height,(Math.round(255*a*dim/100f)<<24)|0x060606);
     }
@@ -519,7 +523,7 @@ public final class PanelScreen extends Screen {
             ||emptyFavorites()&&over(539,349,136,40);
         if(scope()>=0&&over(245,544,112,40)||over(858,544,112,40)||over(930,25,40,42)||over(804,544,42,40))hand=true;
         for(int i=0;i<navigation().length;i++){
-            boolean hot=over(18,NAV_Y+i*NAV_STEP,179,45);
+            boolean hot=over(18,NAV_Y+i*NAV_STEP,179,NAV_HEIGHT);
             navHover[i]=hover(navHover[i],hot);
             hand|=hot;
         }
@@ -540,6 +544,7 @@ public final class PanelScreen extends Screen {
             m.plus=hover(m.plus,track&&mouseX>x+CW-55);
             m.field=hover(m.field,track);
             Object v=sliding==t?Integer.valueOf(draft):read(t);
+            if(t.key.equals("gamma_override")&&adjustingGamma())v=true;
             if(!Objects.equals(m.last,v)){
                 m.oldValue=value(t,m.last);m.last=v;m.changedAt=now;
             }
@@ -577,15 +582,17 @@ public final class PanelScreen extends Screen {
         }
         ModernText.beginFrame();
         var c=new Canvas(g,font);
-        c.alpha=open;
+        c.alpha=open*(1-smooth(gammaFocus));
         c.translate(originX,originY);
         g.pose().scale(scale);
-        lens.submit(minecraft,c,open*style.glass*clamp(3*style.transparency),preview("dimming"));
-        style.shell(c);
-        sidebar(c);
-        header(c,now);
+        if(c.alpha>.002f){
+            lens.submit(minecraft,c,c.alpha*style.glass*clamp(3*style.transparency),preview("dimming"));
+            style.shell(c);
+            sidebar(c);
+            header(c,now);
+        }
         grid(c,now);
-        footer(c,now);
+        if(c.alpha>.002f)footer(c,now);
         if(tipT>.005f&&oldTip!=null&&!menuOpen&&!confirm&&recording==null)tooltip(c);
         if(drop!=null&&menuT>.003f)dropdown(c);
         if(alertT>.004f)dialog(c);
@@ -600,21 +607,22 @@ public final class PanelScreen extends Screen {
         boolean searching=tab!=KEYS&&!query.isBlank();
         float y=NAV_Y+navPos*NAV_STEP;
         float active=searching?.14f:1f;
-        if(style.bedrock)BedrockStyle.bevel(c,17,y,181,46,style.fill,active);
-        else c.draw("nav",2,y-16,211,77,style.fill,active);
-        if(!style.bedrock)c.draw("navShine",18,y,179,45,WHITE,active);
+        if(style.bedrock)BedrockStyle.bevel(c,17,y,181,NAV_HEIGHT,style.fill,active);
+        else c.draw("nav",2,y-16,211,NAV_HEIGHT+32,style.fill,active);
+        if(!style.bedrock)c.draw("navShine",18,y,179,NAV_HEIGHT,WHITE,active);
         for(int i=0;i<navigation().length;i++){
             int top=NAV_Y+i*NAV_STEP;
             float on=searching?0:clamp(1-Math.abs(i-navPos)*1.25f);
             float hot=navHover[i];
-            c.draw("navHover",18,top,179,45,WHITE,hot*.069f);
+            c.draw("navHover",18,top,179,NAV_HEIGHT,WHITE,hot*.069f);
             int color=blend(style.sub,WHITE,Math.max(on,hot*.85f));
             float offset=animations()?2*hot:0;
             int n=navigation()[i];
             boolean back=n==HOME&&primePage();
-            c.icon(back?"back":navIcons[n],46+offset,top+22.5f,20,color);
-            c.bounded(back?UiLang.tr("nav.back"):tabTitle(n),70+offset,top+22.5f,17,i==navIndex()&&!searching,color,n==SAVED?98:118);
-            if(n==SAVED&&!favorites.isEmpty())c.right(Integer.toString(favoriteItems().size()),181,top+22.5f,13,true,color);
+            float center=top+NAV_HEIGHT*.5f;
+            c.icon(back?"back":navIcons[n],46+offset,center,20,color);
+            c.bounded(back?UiLang.tr("nav.back"):tabTitle(n),70+offset,center,17,i==navIndex()&&!searching,color,n==SAVED?98:118);
+            if(n==SAVED&&!favorites.isEmpty())c.right(Integer.toString(favoriteItems().size()),181,center,13,true,color);
         }
         c.line(24,532,167,1,WHITE,.09f);
         c.icon("dot",34,553,8,MINT);
@@ -720,7 +728,8 @@ public final class PanelScreen extends Screen {
             if(y+CH+7<CLIP_TOP||y-7>CLIP_BOTTOM)continue;
             float a=entryAlpha(i,now);
             float entering=animations()?out((ms(now,opened)-20-19*(i/2))/285f):1;
-            c.alpha=saved*a*(.5f+.5f*entering);
+            float opacity=gammaFocus>0&&t.key.equals("gamma_percent")?open:saved;
+            c.alpha=opacity*a*(.5f+.5f*entering);
             if(c.alpha<.002f)continue;
             drawCard(c,t,x+direction*(1-a)*13,y+(1-entering)*15+(1-a)*9,now,focus==i);
         }
@@ -760,6 +769,8 @@ public final class PanelScreen extends Screen {
         float lift=lift(m);
         c.translate(x,y-lift);
         c.save(CW/2f,CH/2f,1-m.press*.015f);
+        if(gammaFocus>0&&!style.bedrock&&item.key.equals("gamma_percent"))
+            c.draw("surface",0,0,CW,CH,0x151515,smooth(gammaFocus)*.88f);
         style.card(c,x,y-lift,m.hot,focused);
         var link=catalog.entries.get(item);
         if(link!=null){
@@ -789,7 +800,12 @@ public final class PanelScreen extends Screen {
             if(auto)c.right(value(item,v),274,35,14,false,knob>.6f?style.light:style.sub);
             String hint=item.key.equals("blur")&&minecraft.options.getMenuBackgroundBlurriness()==0
                 ?UiLang.tr("panel.blur_zero"):item.hint();
-            if(minecraft.player!=null&&(boolean)v&&item.key.equals("fps")){
+            if(item.key.equals("gamma_override")&&cfg!=null&&Boolean.TRUE.equals(cfg.get("path_tracing"))){
+                float ev=(int)cfg.get("exposure_ev")/20f;
+                c.description(String.format(Locale.ROOT,"Prime PT  ·  %+.2f EV",GameAssist.primeExposure(ev)),22,88,315,style.sub);
+            }else if(item.key.equals("gamma_override")&&!(boolean)v&&!adjustingGamma()){
+                c.description(UiLang.format("panel.gamma_vanilla",Math.round(minecraft.options.gamma().get()*100)),22,88,315,style.sub);
+            }else if(minecraft.player!=null&&(boolean)v&&item.key.equals("fps")){
                 float end=c.text(Integer.toString(minecraft.getFps()),22,87,23,true,BODY);
                 c.text("FPS",end+9,89,15,true,style.light);
             }else if(minecraft.player!=null&&(boolean)v&&item.key.equals("effects")){
@@ -809,8 +825,9 @@ public final class PanelScreen extends Screen {
             String str=value(item,v);
             float ww=c.width(str,16,true)+19;
             c.draw("numberBg",335-ww,21.5f,ww,27,0x101010,.43f*style.glass);
-            c.draw("numberBg",335-ww,21.5f,ww,27,style.accent,.17f);
-            c.right(str,326,35,16,true,style.light);
+            boolean preset=item.key.equals("gamma_percent")&&!appearance.enabled("gamma_override")&&!adjustingGamma();
+            c.draw("numberBg",335-ww,21.5f,ww,27,preset?style.sub:style.accent,preset?.09f:.17f);
+            c.right(str,326,35,16,true,preset?style.sub:style.light);
             c.draw("step",20,75,28,28,WHITE,.055f+.09f*m.minus);
             c.draw("step",307,75,28,28,WHITE,.055f+.09f*m.plus);
             c.icon("minus",34,89,17,blend(SUB,WHITE,m.minus));
@@ -1060,6 +1077,7 @@ public final class PanelScreen extends Screen {
         try{
             if(item.ui()){
                 appearance.set(item.key,v);
+                if(!restore&&item.key.equals("gamma_percent"))appearance.set("gamma_override",true);
                 if(saveAppearance())feedback(UiLang.format(restore?"panel.restored":"panel.saved",item.name()),false);
                 return;
             }
@@ -1203,7 +1221,7 @@ public final class PanelScreen extends Screen {
                 minecraft.gui.setScreen(new LayoutScreen(this,HyperionClient.hud));return true;
             }
             if(scope()>=0&&inside(mx,my,245,544,112,40)){confirm=true;resetSelected=false;return true;}
-            for(int i=0;i<navigation().length;i++)if(inside(mx,my,18,NAV_Y+i*NAV_STEP,179,45)){select(navigation()[i]);return true;}
+            for(int i=0;i<navigation().length;i++)if(inside(mx,my,18,NAV_Y+i*NAV_STEP,179,NAV_HEIGHT)){select(navigation()[i]);return true;}
             if(limit>0&&inside(mx,my,974,CLIP_TOP,22,437)){
                 if(tab==KEYS)bindings.clearFocus();
                 float sz=thumbHeight();

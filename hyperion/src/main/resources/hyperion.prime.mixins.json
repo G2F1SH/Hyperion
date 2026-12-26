@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "package": "dev.hyperion.client.mixin.prime",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "dev.hyperion.client.CompatMixinPlugin",
+  "client": [],
+  "injectors": { "defaultRequire": 0 }
+}

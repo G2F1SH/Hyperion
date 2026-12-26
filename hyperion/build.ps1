@@ -22,6 +22,15 @@ $lib=Join-Path (Split-Path $versions) 'libraries'
 $out=Join-Path $PSScriptRoot ('build\stage-'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $out -Force | Out-Null
 $cp=@("$versions\26.3\26.3.jar","$lib\net\fabricmc\fabric-loader\0.20.1\fabric-loader-0.20.1.jar")
+# Compile against MixinExtras supplied at runtime by Fabric Loader.
+$loaderZip=[IO.Compression.ZipFile]::OpenRead($cp[1])
+try{
+    $extras=$loaderZip.Entries | Where-Object { $_.FullName -like 'META-INF/jars/mixinextras-fabric-*.jar' } | Select-Object -First 1
+    if(!$extras){throw 'Fabric Loader is missing MixinExtras'}
+    $extrasPath=Join-Path "$PSScriptRoot\build" $extras.Name
+    [IO.Compression.ZipFileExtensions]::ExtractToFile($extras,$extrasPath,$true)
+    $cp+=$extrasPath
+}finally{$loaderZip.Dispose()}
 $meta=Get-Content "$versions\26.3\26.3.json" -Raw | ConvertFrom-Json
 $versionName=Split-Path -Leaf $Instance
 $loader=Get-Content -Raw -LiteralPath "$Instance\$versionName.json" | ConvertFrom-Json

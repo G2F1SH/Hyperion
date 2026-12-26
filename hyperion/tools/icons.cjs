@@ -18,7 +18,7 @@ const names = {
   north:'navigation-2',rotate:'rotate-cw',tick:'check-check',zoom:'zoom-in',dotAim:'scan-eye',
   tune:'settings-2',lineWidth:'align-justify',armor:'shirt',closeAll:'circle-x',lock:'lock-keyhole',
   music:'music-2',album:'disc-3',lyrics:'captions',delay:'timer',folder:'folder-open',
-  progress:'list-music',audio:'audio-lines',
+  progress:'list-music',audio:'audio-lines',flame:'flame',footprints:'footprints',
   atlas:'map',radar:'radar',recipes:'book-open-text',flag:'flag-triangle-right',
   mapGear:'settings',mapCamera:'locate-fixed',mapPlayers:'users',mapRoute:'waypoints',
   mapArea:'grid-2x2',mapMode:'mountain',mapWorld:'layers',mapExport:'download',
