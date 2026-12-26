@@ -53,7 +53,7 @@
 
 文字布局按线程缓存，按字数与条目数限制容量。固定宽度数字在内置字体可用时复用布局，保留每个数字实际字形和样式。用户导入的字体始终按原字距排版。HUD 和面板只上传图集中发生变化的区域，较大改动可切回整页上传。切换字体、排版选项或重载语言资源时，相关缓存随之更新。
 
-许可、上游位置和修改说明在 JAR 的 `META-INF/licenses/modern-text-engine/`。同一发行版的 `Hyperion-0.2.0-beta.1-source.zip` 含完整适配源码与重建脚本。移植库保留 LGPL-3.0-or-later 许可。请在分发时将匹配的源码包和许可说明一并提供。
+许可、上游位置和修改说明在 JAR 的 `META-INF/licenses/modern-text-engine/`。[本版发布页](https://github.com/G2F1SH/Hyperion/releases/tag/v0.2.0-beta.1) 的「Source code (zip)」和「Source code (tar.gz)」均含完整适配源码与重建脚本，下载其中一份即可。移植库保留 LGPL-3.0-or-later 许可。请在分发时将匹配的源码包和许可说明一并提供。
 
 「界面外观 → 文字」提供三个开关和两个高级设置页。已有配置中的「现代文本渲染」偏好仍生效。旧「原版菜单文字」收藏会指向「全局游戏文字」。
 

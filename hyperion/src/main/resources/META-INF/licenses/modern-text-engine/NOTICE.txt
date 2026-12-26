@@ -32,7 +32,8 @@ Changes
 
 Corresponding source and relinking
 
-  The matching Hyperion-0.2.0-beta.1-source.zip accompanies the binary release.
+  The matching source is available in either Source code archive at
+  https://github.com/G2F1SH/Hyperion/releases/tag/v0.2.0-beta.1
   It includes the modified library sources, Hyperion application sources,
   build script and resources. The library is under
   hyperion/src/main/java/dev/hyperion/vendor/icyllis/modernui/.
