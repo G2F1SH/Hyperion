@@ -64,14 +64,21 @@ final class Catalog {
                 link(MODS,"mousetweaks","@option.mousetweaks","@option.mousetweaks.hint","pointer",0x97c5ff,s->mc.gui.setScreen(ctor.newInstance(s)));
             }catch(ReflectiveOperationException|LinkageError|RuntimeException e){HyperionClient.report(e);}
         }
+        KeyMapping zoom=HyperionClient.zoom;
         for(var k:opts.keyMappings){
             if("key.wi_zoom.zoom".equals(k.getName())){
+                zoom=k;
                 binding(MODS,k,"@option.zoom","@option.zoom.hint","binoculars",0x6be6c0);
             }
             if("key.unlockIME".equals(k.getName())){
                 binding(MODS,k,"@option.ime","@option.ime.hint","languages",0xb9a6ff);
             }
         }
+        if(zoom!=null){
+            boolean builtin=zoom==HyperionClient.zoom;
+            var entry=new Item("assist_zoom",ASSIST,"@option.assist_zoom",builtin?"@option.assist_zoom.hint":"@option.zoom");
+            entries.put(entry,new Entry("binoculars",0x6be6c0,s->s.capture(entry),zoom));
+        }else link(ASSIST,"assist_zoom","@option.assist_zoom","@option.zoom","binoculars",0x6be6c0,s->s.showKeys("wi_zoom"));
         for(var source:loader.getEntrypointContainers("hyperion:pages",HyperionPage.class)){
             try{
                 var page=source.getEntrypoint();

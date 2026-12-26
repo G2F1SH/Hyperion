@@ -32,6 +32,9 @@ public final class PanelScreen extends Screen {
             new Section("group.style","hud_scale","hud_opacity","hud_right","jade_style")),
         SURVIVAL,List.of(new Section("group.gear","durability","vitals","gear_warn","gear_limit","slot_numbers","unbreaking_factor"),
             new Section("group.effects","effects","detailed","effect_warn","effect_limit")),
+        ASSIST,List.of(new Section("group.visual","gamma_override","gamma_percent","steady_light","steady_vision","no_view_bob","no_damage_tilt"),
+            new Section("group.explore","health_warn","health_limit","air_warn","food_warn","portal_coords","assist_zoom"),
+            new Section("group.items","mining_guard","mining_limit","drop_confirm","single_place","held_count","free_slots")),
         APPEARANCE,List.of(new Section("group.panel","glass","accent","transparency","dimming","blur","motion"),
             new Section("group.text","modern_text","game_text","font_shadow","font_edit","tip_edit"),new Section("group.map","mini_style","atlas_style"),
             new Section("group.layout","custom_home","home_edit","bedrock","smooth_scroll")),
@@ -193,6 +196,7 @@ public final class PanelScreen extends Screen {
             case "vcm_paths" -> String.format(Locale.ROOT,"%,d",1<<n);
             case "hue_recovery","saturation_adjustment","transparency","dimming","hud_opacity","hud_scale","gear_limit","gamma_percent" -> n+"%";
             case "effect_limit" -> UiLang.format("value.seconds",n);
+            case "health_limit" -> UiLang.format("value.hearts",n);
             case "lyric_shift" -> (n>0?"+":"")+(n*100)+" ms";
             case "detailed" -> (boolean)v?UiLang.tr("value.detailed"):UiLang.tr("value.icons");
             case "hud_right" -> (boolean)v?UiLang.tr("value.right"):UiLang.tr("value.left");
@@ -374,7 +378,7 @@ public final class PanelScreen extends Screen {
         }else if(q.isEmpty())cards=switch(tab){
             case SAVED->favoriteItems();
             case MUSIC->Tools.items.stream().filter(t->t.group==MUSIC).toList();
-            case HUD,SURVIVAL,APPEARANCE->{
+            case HUD,SURVIVAL,APPEARANCE,ASSIST->{
                 var keys=sections().get(activeSection[tab]).keys;
                 yield keys.stream().map(key->allItems.stream().filter(t->t.key.equals(key)).findFirst().orElseThrow()).toList();
             }
@@ -383,6 +387,7 @@ public final class PanelScreen extends Screen {
         };
         else cards=allItems.stream().filter(t->{
             if(t.group==HOME&&!t.key.equals("edit_layout"))return false;
+            if(t.group==MODS&&t.key.equals("bind."+MODS+".key.wi_zoom.zoom"))return false;
             String keywords=switch(t.group){
                 case HUD,SURVIVAL->"hud 信息显示 "+Tools.keywords(t.key)+" "+switch(t.key){
                     case "fps"->"帧数 帧速";
@@ -917,7 +922,7 @@ public final class PanelScreen extends Screen {
         if(e==null)apply(t,original(t),true);
         else if(e.binding()!=null)bind(t,e.binding().getDefaultKey());
     }
-    private boolean layoutAction(){return query.isBlank()&&(tab==SAVED||tab==HUD||tab==SURVIVAL||tab==MUSIC);}
+    private boolean layoutAction(){return query.isBlank()&&(tab==SAVED||tab==HUD||tab==SURVIVAL||tab==MUSIC||tab==ASSIST&&activeSection[ASSIST]!=0);}
     private boolean lyricsAction(){return query.isBlank()&&tab==MUSIC;}
     void openLyrics(){
         try{

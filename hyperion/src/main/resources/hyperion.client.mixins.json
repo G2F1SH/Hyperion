@@ -5,6 +5,10 @@
   "client": [
     "AssistCameraMixin",
     "AssistLightmapMixin",
+    "AssistZoomMixin",
+    "AssistMouseMixin",
+    "AssistItemsMixin",
+    "AssistUseMixin",
     "PrivacyDebugMixin",
     "GameFontMixin",
     "TextShadowMixin",

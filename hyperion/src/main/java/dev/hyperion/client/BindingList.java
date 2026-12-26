@@ -39,6 +39,7 @@ final class BindingList {
                 case "key.hyperion.wheel"->"wheel 收藏";
                 case "key.hyperion.open"->"open settings panel";
                 case "key.hyperion.layout"->"edit hud layout";
+                case "key.hyperion.zoom"->"zoom 变焦 望远镜";
                 case "key.hyperion.privacy"->"screenshot privacy";
                 case "key.screenshot"->"截图 屏幕快照";
                 case "key.toggleGui"->"隐藏界面 hud";
@@ -65,6 +66,7 @@ final class BindingList {
             case "key.hyperion.open"->UiLang.tr("bind.open");
             case "key.hyperion.wheel"->UiLang.tr("bind.wheel");
             case "key.hyperion.layout"->UiLang.tr("bind.layout");
+            case "key.hyperion.zoom"->UiLang.tr("option.assist_zoom");
             case "key.hyperion.privacy"->UiLang.tr("option.privacy");
             default->Language.getInstance().getOrDefault("hyperion_zh."+k.getName(),Component.translatable(k.getName()).getString());
         };

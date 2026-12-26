@@ -10,6 +10,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import java.util.*;
 import static dev.hyperion.client.Canvas.*;
 import static dev.hyperion.client.HudLayout.*;
@@ -28,6 +30,7 @@ final class InfoHud {
     private record Row(String icon,Identifier sprite,String label,String tail,int color){}
     private long noticeEnd;
     private String notice="";
+    private int freeSlots,heldCount;
     InfoHud(Appearance settings){
         this.settings=settings;layout=new HudLayout(settings);music=new MusicIsland(settings);
     }
@@ -50,8 +53,21 @@ final class InfoHud {
         HudElementRegistry.attachElementAfter(VanillaHudElements.MOB_EFFECTS,
             Identifier.fromNamespaceAndPath("hyperion","information"),(g,dt)->render(Minecraft.getInstance(),g));
     }
-    void tick(Minecraft mc){GameText.tick(mc);XaeroHud.tick(mc);music.tick(mc);}
+    void tick(Minecraft mc){
+        GameText.tick(mc);XaeroHud.tick(mc);music.tick(mc);
+        var p=mc.player;
+        freeSlots=heldCount=0;
+        if(p==null||p.isSpectator()||!settings.enabled("free_slots")&&!settings.enabled("held_count"))return;
+        var main=p.getMainHandItem();
+        boolean count=settings.enabled("held_count")&&main.isStackable();
+        for(var stack:p.getInventory().getNonEquipmentItems()){
+            if(stack.isEmpty())freeSlots++;
+            else if(count&&ItemStack.isSameItemSameComponents(main,stack))heldCount+=stack.getCount();
+        }
+        if(count&&ItemStack.isSameItemSameComponents(main,p.getOffhandItem()))heldCount+=p.getOffhandItem().getCount();
+    }
     void notifyUser(String message){notice=message;noticeEnd=System.nanoTime()+1_450_000_000L;}
+    void dismiss(String message){if(message.equals(notice))noticeEnd=0;}
     private boolean debug(Minecraft mc){return mc.getDebugOverlay().showDebugScreen()&&!settings.enabled("privacy");}
     private void metric(String key,String icon,String label,String tail,int color){
         groups.computeIfAbsent(key,k->new ArrayList<>()).add(new Row(icon,null,label,tail,color));
@@ -75,6 +91,14 @@ final class InfoHud {
         float rate=world?mc.level.tickRateManager().tickrate():20;
         if(settings.enabled("fps"))metric("fps","gauge",Integer.toString(mc.getFps()),"FPS",light);
         if(world&&reveal){
+            if(settings.enabled("portal_coords")){
+                var dim=mc.level.dimension();
+                boolean toNether=dim==Level.OVERWORLD;
+                if(toNether||dim==Level.NETHER){
+                    int x=portalCoord(p.getX(),toNether),z=portalCoord(p.getZ(),toNether);
+                    metric("portal_coords","portal",UiLang.tr(toNether?"hud.nether":"hud.overworld"),"X "+x+"   Z "+z,0xc7a7ff);
+                }
+            }
             if(settings.enabled("coordinates")){
                 var b=p.blockPosition();
                 metric("coordinates","pin",b.getX()+"   "+b.getY()+"   "+b.getZ(),"XYZ",light);
@@ -103,6 +127,23 @@ final class InfoHud {
             if(info!=null&&info.getLatency()>=0)metric("ping","signal",Integer.toString(info.getLatency()),"ms",light);
         }
         if(world){
+            if(!p.isSpectator()&&p.isAlive()){
+                if(settings.enabled("held_count")&&heldCount>0&&p.getMainHandItem().isStackable())
+                    metric("held_count","boxes",p.getMainHandItem().getItem().getName(p.getMainHandItem()).getString(),"×"+heldCount,light);
+                if(settings.enabled("free_slots"))
+                    metric("free_slots","bag",UiLang.tr("hud.free_slots"),Integer.toString(freeSlots),freeSlots<=3?WARM:light);
+                if(!p.isCreative()){
+                    float total=p.getHealth()+p.getAbsorptionAmount();
+                    if(settings.enabled("health_warn")&&total<=settings.percent("health_limit")*2)
+                        metric("health_warn","heart",UiLang.tr("hud.health_warn"),UiLang.format("hud.health",(int)Math.ceil(total)),0xff818e);
+                    int food=p.getFoodData().getFoodLevel();
+                    if(settings.enabled("food_warn")&&food<=6)
+                        metric("food_warn","food",UiLang.tr("hud.food_warn"),food+" / 20",0xffc276);
+                    int air=Math.max(0,p.getAirSupply()),max=Math.max(1,p.getMaxAirSupply());
+                    if(settings.enabled("air_warn")&&p.isUnderWater()&&air*4L<=max)
+                        metric("air_warn","airWaves",UiLang.tr("hud.air_warn"),(int)Math.ceil(100d*air/max)+"%",0x87dbff);
+                }
+            }
             if(settings.enabled("durability")){
                 var held=p.getMainHandItem();
                 if(held.isDamaged()){
@@ -156,11 +197,18 @@ final class InfoHud {
                 if(!reveal&&Set.of("coordinates","facing","speed","biome").contains(k)||privacy&&k.equals("ping"))continue;
                 metric(k,HudSettings.icons[HudSettings.items.indexOf(t)],t.name(),UiLang.tr("panel.preview"),light);
             }
+            for(var t:Tools.items){
+                String k=t.key();
+                if(t.group()!=Tools.ASSIST||!keys.contains(k)||!settings.enabled(k)||groups.containsKey(k))continue;
+                if(k.equals("portal_coords")&&!reveal)continue;
+                metric(k,Tools.icon(t),t.name(),UiLang.tr("panel.preview"),k.endsWith("_warn")?WARM:light);
+            }
             if(settings.enabled("gear_warn")&&!groups.containsKey("gear_warn"))metric("gear_warn","shield",UiLang.tr("hud.gear"),UiLang.tr("panel.preview"),WARM);
             if(settings.enabled("effect_warn")&&!groups.containsKey("effect_warn"))metric("effect_warn","bell",UiLang.tr("hud.expiring"),UiLang.tr("panel.preview"),0xffc276);
         }
     }
 
+    static int portalCoord(double value,boolean toNether){return (int)Math.floor(toNether?value/8:value*8);}
     private float width(Canvas c,Row r){
         return Math.max(92,(float)Math.ceil(46+c.width(r.label,16,true)+(r.tail.isEmpty()?0:c.width(r.tail,14,true)+10)));
     }

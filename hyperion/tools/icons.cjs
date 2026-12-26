@@ -19,6 +19,8 @@ const names = {
   tune:'settings-2',lineWidth:'align-justify',armor:'shirt',closeAll:'circle-x',lock:'lock-keyhole',
   music:'music-2',album:'disc-3',lyrics:'captions',delay:'timer',folder:'folder-open',
   progress:'list-music',audio:'audio-lines',flame:'flame',footprints:'footprints',
+  healthLimit:'heart',airWaves:'waves',food:'drumstick',portal:'arrow-left-right',guard:'shield-check',
+  brick:'brick-wall',boxes:'boxes',bag:'backpack',
   atlas:'map',radar:'radar',recipes:'book-open-text',flag:'flag-triangle-right',
   mapGear:'settings',mapCamera:'locate-fixed',mapPlayers:'users',mapRoute:'waypoints',
   mapArea:'grid-2x2',mapMode:'mountain',mapWorld:'layers',mapExport:'download',

@@ -14,7 +14,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import java.util.*;
 
 public final class HyperionClient implements ClientModInitializer {
-    static KeyMapping open,privacy,layout;
+    static KeyMapping open,privacy,layout,zoom;
     static WheelBinding wheel;
     static InfoHud hud;
     public static boolean privateMode(){return preferences!=null&&preferences.enabled("privacy");}
@@ -31,6 +31,8 @@ public final class HyperionClient implements ClientModInitializer {
         KeyMappingHelper.registerKeyMapping(wheel);
         privacy=registerKey("privacy",InputConstants.UNKNOWN.getValue());
         layout=registerKey("layout",InputConstants.UNKNOWN.getValue());
+        if(!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("wi_zoom"))
+            zoom=registerKey("zoom",InputConstants.UNKNOWN.getValue());
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc->MenuBackdrop.invalidate());
         ClientTickEvents.END_CLIENT_TICK.register(mc->{
             MenuBackdrop.tick(mc);
@@ -39,6 +41,8 @@ public final class HyperionClient implements ClientModInitializer {
                 Chords.releaseMissing();
             }
             wheel.refresh(mc);
+            if(zoom!=null)while(zoom.consumeClick()){}
+            ItemAssist.tick(mc);
             hud.tick(mc);
             while(open.consumeClick())if(mc.level!=null&&mc.gui.screen()==null&&mc.gui.overlay()==null)show(mc,null,false);
             while(privacy.consumeClick())if(available(mc)){

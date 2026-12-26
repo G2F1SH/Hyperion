@@ -25,6 +25,23 @@ public final class GameAssist {
         }
     }
     public static int gamma(){return gamma;}
+    private static float zoomProgress,zoomScale=1;
+    private static long zoomFrame;
+    public static float zoomScale(){return zoomScale;}
+    public static float updateZoom(boolean panorama){
+        var key=HyperionClient.zoom;
+        if(key==null||zoomProgress==0&&!key.isDown())return 1;
+        var mc=Minecraft.getInstance();
+        boolean ready=!panorama&&!key.isUnbound()&&mc.player!=null&&mc.level!=null&&mc.gui.screen()==null&&mc.gui.overlay()==null
+            &&mc.player.isAlive()&&!mc.player.isScoping()&&mc.getCameraEntity()==mc.player;
+        long now=System.nanoTime();
+        float step=Math.clamp((now-zoomFrame)*1e-9f,0f,.035f)*8;
+        zoomFrame=now;
+        if(!ready)zoomProgress=0;
+        else if(!enabled("motion"))zoomProgress=key.isDown()?1:0;
+        else zoomProgress=Math.clamp(zoomProgress+(key.isDown()?step:-step),0f,1f);
+        return zoomScale=1-.75f*zoomProgress*zoomProgress*(3-2*zoomProgress);
+    }
     public static float primeExposure(float ev){
         float offset=exposureOffset;
         return offset==0?ev:Math.clamp(ev+offset,-4f,4f);

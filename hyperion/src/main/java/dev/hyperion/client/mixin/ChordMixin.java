@@ -2,6 +2,7 @@ package dev.hyperion.client.mixin;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.hyperion.client.Chords;
+import dev.hyperion.client.ItemAssist;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.input.*;
 import net.minecraft.network.chat.Component;
@@ -21,6 +22,7 @@ abstract class ChordMixin {
     }
     @Inject(method="setDown",at=@At("HEAD"),cancellable=true)
     private void hyperion$restore(boolean down,CallbackInfo ci){
+        if(!down)ItemAssist.release((KeyMapping)(Object)this);
         if(down&&!Chords.accepts((KeyMapping)(Object)this,-1))ci.cancel();
     }
     @Inject(method="matches(Lnet/minecraft/client/input/KeyEvent;)Z",at=@At("RETURN"),cancellable=true)

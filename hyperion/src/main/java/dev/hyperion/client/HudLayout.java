@@ -7,7 +7,8 @@ import net.minecraft.client.Minecraft;
 final class HudLayout {
     static final float EDGE=12;
     static final List<String> keys=List.of("fps","coordinates","facing","speed","ping","durability","vitals",
-        "clock","sunset","biome","effects","music","gear_warn","effect_warn");
+        "clock","sunset","biome","portal_coords","held_count","free_slots","effects",
+        "music","health_warn","air_warn","food_warn","gear_warn","effect_warn");
     record Position(float x,float y,int size){
         Position {
             x=Float.isFinite(x)?Canvas.clamp(x):0;
