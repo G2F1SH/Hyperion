@@ -2,7 +2,7 @@
 
 ![Hyperion · Minecraft 界面自定义模组](docs/Hyperion-06-Landscape.png)
 
-![Hyperion 0.2.0-beta.1](https://img.shields.io/badge/Hyperion-0.2.0--beta.1-4576D8?style=flat&labelColor=273346)
+[![Hyperion 0.2.0-beta.2](https://img.shields.io/badge/Hyperion-0.2.0--beta.2-4576D8?style=flat&labelColor=273346)](https://github.com/G2F1SH/Hyperion/releases/tag/v0.2.0-beta.2)
 [![LGPL 3.0](https://img.shields.io/badge/License-LGPL--3.0-7662B5?style=flat&labelColor=273346)](LICENSE)
 
 ## 交流群群号：1077956280
@@ -10,7 +10,7 @@ Hyperion 把常用设置、可拖动的 HUD、现代文字排版和音乐灵动�
 
 ## 快速开始
 
-在客户端安装 Fabric Loader 和 Fabric API。退出游戏，将构建出的 `hyperion-0.2.0-beta.1.jar` 放入该实例的 `mods` 目录，只保留一份启用的 Hyperion。无需安装到服务端。
+在 Minecraft 26.3 客户端安装 Fabric Loader 和 Fabric API，使用 Java 25。退出游戏，将 [hyperion-0.2.0-beta.2.jar](https://github.com/G2F1SH/Hyperion/releases/download/v0.2.0-beta.2/hyperion-0.2.0-beta.2.jar) 放入该实例的 `mods` 目录，只保留一份启用的 Hyperion。无需安装到服务端。
 
 | 入口 | 功能 |
 | --- | --- |

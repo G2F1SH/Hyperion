@@ -1,4 +1,4 @@
-# Hyperion 0.2.0-beta.1
+# Hyperion 0.2.0-beta.2
 
 本版接入 Modern Text Engine，工具提示新增独立流动描边和线宽滑块，音乐岛支持可选的在线同步歌词。Jade 的方块和实体信息可以跟随 Hyperion 常驻信息框的样式。旧版偏好、收藏和按键可沿用。
 
@@ -53,7 +53,7 @@
 
 文字布局按线程缓存，按字数与条目数限制容量。固定宽度数字在内置字体可用时复用布局，保留每个数字实际字形和样式。用户导入的字体始终按原字距排版。HUD 和面板只上传图集中发生变化的区域，较大改动可切回整页上传。切换字体、排版选项或重载语言资源时，相关缓存随之更新。
 
-许可、上游位置和修改说明在 JAR 的 `META-INF/licenses/modern-text-engine/`。[本版发布页](https://github.com/G2F1SH/Hyperion/releases/tag/v0.2.0-beta.1) 的「Source code (zip)」和「Source code (tar.gz)」均含完整适配源码与重建脚本，下载其中一份即可。移植库保留 LGPL-3.0-or-later 许可。请在分发时将匹配的源码包和许可说明一并提供。
+许可、上游位置和修改说明在 JAR 的 `META-INF/licenses/modern-text-engine/`。[本版发布页](https://github.com/G2F1SH/Hyperion/releases/tag/v0.2.0-beta.2) 的「Source code (zip)」和「Source code (tar.gz)」均含完整适配源码与重建脚本，下载其中一份即可。移植库保留 LGPL-3.0-or-later 许可。请在分发时将匹配的源码包和许可说明一并提供。
 
 「界面外观 → 文字」提供三个开关和两个高级设置页。已有配置中的「现代文本渲染」偏好仍生效。旧「原版菜单文字」收藏会指向「全局游戏文字」。
 
@@ -222,7 +222,7 @@ Prime PT 0.1.1 开启路径追踪时使用独立光照。Hyperion 将伽马换�
 - 「界面外观 → 地图」可分别关闭小地图和世界地图的样式并恢复 Xaero 原始外观。地图数据和路径点仍由 Xaero 管理。
 - Ctrl+F 或斜杠搜索，右键还原单个设置。重置页面需要确认，布局与收藏独立保留。
 - 本地偏好存放于 `config/hyperion.properties`。按键由 Minecraft 自身保存。Prime PT 0.1.1 为可选模块。检测到该版本时，原版视频设置收纳为一个入口，23 个选项使用其原有接口。模组本体保持不变。
-- 请先退出游戏并备份旧文件，再将 `hyperion-0.2.0-beta.1.jar` 放入当前实例的 `mods` 文件夹。使用过内部测试版的玩家请手动停用旧版，仅保留一个启用的 Hyperion。
+- 请先退出游戏并备份旧文件，再将 `hyperion-0.2.0-beta.2.jar` 放入当前实例的 `mods` 文件夹。使用过内部测试版的玩家请手动停用旧版，仅保留一个启用的 Hyperion。
 
 ## 构建
 

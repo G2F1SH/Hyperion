@@ -48,7 +48,7 @@ final class OnlineLyrics implements AutoCloseable {
                 if(proxy!=null)builder.proxy(proxy);
                 client=builder.build();
             }
-            String agent="Hyperion/0.2.0-beta.1 (Minecraft 26.3 Fabric; Music Island)";
+            String agent="Hyperion/0.2.0-beta.2 (Minecraft 26.3 Fabric; Music Island)";
             var req=HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(8))
                 .header("User-Agent",agent).header("Accept","application/json")
                 .header("Accept-Encoding","gzip").GET().build();
